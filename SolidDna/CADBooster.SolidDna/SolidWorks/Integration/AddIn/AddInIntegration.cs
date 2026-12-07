@@ -41,8 +41,12 @@ public static class AddInIntegration
         try
         {
             // Try and get the active SolidWorks instance
-            SolidWorks = new SolidWorksApplication((SldWorks) Marshal.GetActiveObject("SldWorks.Application"), 0);
+#if NET5_0_OR_GREATER
+            SolidWorks = new SolidWorksApplication((SldWorks) MarshalExt.GetActiveObject("SldWorks.Application"), 0);
+#else
 
+            SolidWorks = new SolidWorksApplication((SldWorks) Marshal.GetActiveObject("SldWorks.Application"), 0);
+#endif
             // Log it
             Logger.LogDebugSource($"Acquired active instance SolidWorks in Stand-Alone mode");
 
@@ -60,7 +64,7 @@ public static class AddInIntegration
         }
     }
 
-    #endregion
+#endregion
 
     #region Add-in methods
 
