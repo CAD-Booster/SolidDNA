@@ -20,5 +20,11 @@ public static class FileHelpers
     /// </summary>
     /// <param name="type">The type to get the assembly base from</param>
     /// <returns></returns>
-    public static string AssemblyBaseNormalized(this Type type) => type.Assembly.CodeBase.Replace(@"file:\", "").Replace("file:///", "");
+    public static string AssemblyBaseNormalized(this Type type)
+        =>
+#if NET5_0_OR_GREATER
+        type.Assembly.Location.Replace(@"file:\", "");
+#else
+        type.Assembly.CodeBase.Replace(@"file:\", "").Replace("file:///", "");
+#endif
 }
