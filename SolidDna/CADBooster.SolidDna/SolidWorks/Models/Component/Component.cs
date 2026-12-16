@@ -484,18 +484,4 @@ public class Component : SolidDnaObject<Component2>, IComponent
     public override string ToString() => $"Name: {Name}. Is root: {IsRoot}";
 
     #endregion
-
-    #region Dispose
-
-    /// <inheritdoc />
-    public override void Dispose()
-    {
-        // Clean up embedded objects
-        AsModel?.Dispose();
-
-        // Dispose self
-        base.Dispose();
-    }
-
-    #endregion
 }
