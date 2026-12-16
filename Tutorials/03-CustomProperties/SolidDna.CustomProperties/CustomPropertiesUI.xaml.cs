@@ -271,12 +271,10 @@ public partial class CustomPropertiesUI : UserControl
         // Description
         model.SetCustomProperty(CustomPropertyDescription, DescriptionText.Text);
 
-        // If user doesn't have a material selected, clear it
-        if (RawMaterialList.SelectedIndex < 0)
-            model.SetMaterial(null);
-        // Otherwise set the material to the selected one
-        else
-            model.SetMaterial((Material) RawMaterialList.SelectedItem);
+        // Only change the material when the user has one selected. Select 'Remove Material' to clear it.
+        // Nothing is selected when the part has no material, but also when its material is not in our databases. We should not remove it then.
+        if (RawMaterialList.SelectedItem is Material material)
+            model.SetMaterial(material);
 
         // Manufacturing Info
         var manufacturingInfo = new List<string>();
@@ -351,7 +349,8 @@ public partial class CustomPropertiesUI : UserControl
         RevisionText.Text = string.Empty;
         PartNumberText.Text = string.Empty;
 
-        RawMaterialList.SelectedIndex = -1;
+        // Select 'Remove Material', the first item, so the material is cleared when the user clicks Apply
+        RawMaterialList.SelectedIndex = 0;
 
         MaterialWeldCheck.IsChecked = MaterialAssemblyCheck.IsChecked = MaterialPlasmaCheck.IsChecked =
             MaterialPurchaseCheck.IsChecked = MaterialLatheCheck.IsChecked = MaterialLaserCheck.IsChecked = MaterialDrillCheck.IsChecked =

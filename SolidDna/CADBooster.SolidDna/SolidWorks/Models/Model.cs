@@ -1172,7 +1172,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     /// <summary>
     /// Sets the material for the model
     /// </summary>
-    /// <param name="material">The material</param>
+    /// <param name="material">The material, or null to remove the material</param>
     /// <param name="configuration">The configuration to set the material on, null for the default</param>
     /// 
     public void SetMaterial(Material material, string configuration = null)
@@ -1185,8 +1185,11 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                     throw new InvalidOperationException(Localization.GetString("SolidWorksModelSetMaterialModelNotPartError"));
 
                 // If the material is null, remove the material
-                if (material == null || !material.DatabaseFileFound)
-                    AsPart().SetMaterialPropertyName2(string.Empty, string.Empty, string.Empty);
+                if (material == null)
+                    AsPart().SetMaterialPropertyName2(configuration, string.Empty, string.Empty);
+                // throw if the database file was not found
+                else if (!material.DatabaseFileFound)
+                    throw new InvalidOperationException($"Material database '{material.DatabasePathOrFilename}' was not found");
                 // Otherwise set the material
                 else
                     AsPart().SetMaterialPropertyName2(configuration, material.DatabasePathOrFilename, material.Name);
