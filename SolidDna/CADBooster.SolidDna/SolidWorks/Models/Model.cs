@@ -609,7 +609,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     protected int DeleteDrawingItemPostNotify(int entityType, string itemName)
     {
         // Inform listeners
-        AddItemNotify(entityType, itemName);
+        DeleteItemPostNotify(entityType, itemName);
 
         // Check if the removed items is a sheet
         if (EntityIsDrawingSheet(entityType))
