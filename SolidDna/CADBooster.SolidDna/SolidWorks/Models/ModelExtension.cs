@@ -7,7 +7,7 @@ namespace CADBooster.SolidDna;
 /// <summary>
 /// Represents a SolidWorks model extension of any type (Drawing, Part or Assembly)
 /// </summary>
-public class ModelExtension : SolidDnaObject<ModelDocExtension>
+public class ModelExtension : SolidDnaObject<ModelDocExtension>, IModelExtension
 {
     #region Public Properties
 
