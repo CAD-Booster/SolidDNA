@@ -48,6 +48,49 @@ internal class ComponentTest
     }
 
     [Test]
+    public void Equals_Null_ReturnsFalse()
+    {
+        var component = CreateComponent("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "Default");
+
+        Assert.That(component.Equals((Component) null), Is.False);
+        Assert.That(component.Equals((object) null), Is.False);
+    }
+
+    [TestCase("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "Default")]
+    [TestCase("bolt-1", @"C:\Parts\Bolt.SLDPRT", "Default")] // name with different casing
+    [TestCase("Bolt-1", @"c:\parts\bolt.sldprt", "Default")] // path with different casing
+    [TestCase("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "default")] // configuration with different casing
+    public void Equals_SameComponent_IsEqualWithSameHashCode(string name, string filePath, string configurationName)
+    {
+        var component0 = CreateComponent("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "Default");
+        var component1 = CreateComponent(name, filePath, configurationName);
+
+        Assert.That(component0.Equals(component1), Is.True);
+        Assert.That(component0.GetHashCode(), Is.EqualTo(component1.GetHashCode()));
+    }
+
+    [TestCase("Bolt-2", @"C:\Parts\Bolt.SLDPRT", "Default")] // other instance
+    [TestCase("Bolt-1", @"C:\Other\Bolt.SLDPRT", "Default")] // other file
+    [TestCase("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "Long")] // other configuration
+    public void Equals_DifferentComponent_IsNotEqual(string name, string filePath, string configurationName)
+    {
+        var component0 = CreateComponent("Bolt-1", @"C:\Parts\Bolt.SLDPRT", "Default");
+        var component1 = CreateComponent(name, filePath, configurationName);
+
+        Assert.That(component0.Equals(component1), Is.False);
+    }
+
+    [Test]
+    public void Equals_WithoutValues_DoesNotThrow()
+    {
+        var component0 = CreateComponent(null, null, null);
+        var component1 = CreateComponent(null, null, null);
+
+        Assert.That(component0.Equals(component1), Is.True);
+        Assert.That(component0.GetHashCode(), Is.EqualTo(component1.GetHashCode()));
+    }
+
+    [Test]
     public void GetMates()
     {
         var mate0 = new Mock<IMate2>();
@@ -79,5 +122,14 @@ internal class ComponentTest
         Assert.That(mates, Has.Exactly(0).InstanceOf<FeatureMate>());
         Assert.That(mates, Has.Exactly(1).InstanceOf<FeatureInPlaceMate>());
         Assert.That(mates.First().UnsafeObject, Is.InstanceOf<IMateInPlace>());
+    }
+
+    private static Component CreateComponent(string name, string filePath, string configurationName)
+    {
+        var component2 = new Mock<Component2>();
+        component2.Setup(x => x.Name2).Returns(name);
+        component2.Setup(x => x.GetPathName()).Returns(filePath);
+        component2.Setup(x => x.ReferencedConfiguration).Returns(configurationName);
+        return new Component(component2.Object);
     }
 }
