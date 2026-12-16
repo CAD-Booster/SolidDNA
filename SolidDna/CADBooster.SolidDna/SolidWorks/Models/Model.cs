@@ -891,9 +891,10 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
         // Wrap any error
         SolidDnaErrors.Wrap(() =>
             {
-                var path = FilePath;
+                // New files don't have a path yet, so use the title to avoid closing a random unsaved file.
+                var pathOrTitle = HasBeenSaved ? FilePath : BaseObject.GetTitle();
                 Dispose();
-                SolidWorksEnvironment.IApplication.CloseFile(path);
+                SolidWorksEnvironment.IApplication.CloseFile(pathOrTitle);
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelCloseFileError);

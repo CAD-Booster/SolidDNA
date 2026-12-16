@@ -128,6 +128,27 @@ internal class ModelTest
     }
 
     [Test]
+    public void Close_WhenSaved_ClosesFileByPath()
+    {
+        _mockModelDoc.Setup(x => x.GetTitle()).Returns("Part.sldprt");
+
+        new Model(_mockModelDoc.Object).Close();
+
+        _mockApplication.Verify(x => x.CloseFile(@"C:\Test\Part.sldprt"), Times.Once);
+    }
+
+    [Test]
+    public void Close_WhenNeverSaved_ClosesFileByTitle()
+    {
+        _mockModelDoc.Setup(x => x.GetPathName()).Returns(string.Empty);
+        _mockModelDoc.Setup(x => x.GetTitle()).Returns("Part1");
+
+        new Model(_mockModelDoc.Object).Close();
+
+        _mockApplication.Verify(x => x.CloseFile("Part1"), Times.Once);
+    }
+
+    [Test]
     public void Dependencies_IncludesDrawingsNextToModels()
     {
         using var folder = new TemporaryFolder();
