@@ -151,9 +151,6 @@ public class CommandManager : SolidDnaObject<ICommandManager>
                     // Create the command group
                     var group = CreateCommandGroup(title, id, commandManagerItems, position, ignorePreviousVersion, hasMenu, hasToolbar, documentTypes, iconListsPathFormat, mainIconPathFormat);
 
-                    // Track all flyouts for all add-ins that use SolidDNA
-                    mCommandFlyouts.AddRange(commandManagerItems.OfType<CommandManagerFlyout>());
-
                     // Create the group
                     group.Create(this, title);
 
@@ -215,6 +212,10 @@ public class CommandManager : SolidDnaObject<ICommandManager>
 
         // Create managed object
         var flyout = new CommandManagerFlyout(flyoutGroup, mFlyoutIdCount++, callbackId, items, title, hint, tooltip, tabView, type);
+
+        // Track it from the start, so we also remove flyouts that are never added to a group or tab
+        lock (mCommandFlyouts)
+            mCommandFlyouts.Add(flyout);
 
         // Return it
         return flyout;
