@@ -1361,24 +1361,24 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
             dependencies.Add(FilePath);
 
         // Get array of dependencies of currently active swModel
-        var modelDependencies = (string[]) BaseObject.GetDependencies2(true, true, false);
+        var modelDependencies = (string[]) BaseObject.GetDependencies2(true, true, false) ?? [];
 
         // Add all dependencies (Format {"Name1", "Path1+Name1", "Name2", "Path2+Name2", ...})
         // Take every other element, starting at second one
-        foreach (var dependent in modelDependencies.Where((f, i) => (i + 1) % 2 == 0))
+        foreach (var dependent in modelDependencies.Where((_, i) => (i + 1) % 2 == 0))
             dependencies.Add(dependent);
 
         if (includeDrawings)
         {
-            // Find any drawings that exist. Clone list so we can add new items to same list
-            var drawings = dependencies.Where(f => !f.ToLower().EndsWith(".slddrw") && File.Exists(Path.ChangeExtension(f, ".slddrw"))).ToList();
+            // Find any drawings that exist next to their models.
+            var drawings = dependencies.Select(f => Path.ChangeExtension(f, ".slddrw")).Where(File.Exists).ToList();
 
             // Add all drawings to the list of dependencies
             dependencies.AddRange(drawings);
         }
 
-        // Return the list (filtering our duplicates)
-        return dependencies.Distinct().ToList();
+        // Return the list (filtering out duplicates). Ignore casing.
+        return dependencies.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     #endregion

@@ -2,6 +2,8 @@ using Moq;
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
+using System;
+using System.IO;
 
 namespace CADBooster.SolidDna.Test;
 
@@ -126,6 +128,60 @@ internal class ModelTest
     }
 
     [Test]
+    public void Dependencies_IncludesDrawingsNextToModels()
+    {
+        using var folder = new TemporaryFolder();
+        var assembly = folder.CreateFile("Assembly.sldasm");
+        var assemblyDrawing = folder.CreateFile("Assembly.slddrw");
+        var part = folder.CreateFile("Part.sldprt");
+        var partDrawing = folder.CreateFile("Part.slddrw");
+        var partWithoutDrawing = folder.CreateFile("NoDrawing.sldprt");
+        SetUpDependencies(assembly, "Part", part, "NoDrawing", partWithoutDrawing);
+
+        var dependencies = new Model(_mockModelDoc.Object).Dependencies();
+
+        Assert.That(dependencies, Is.EquivalentTo([assembly, assemblyDrawing, part, partDrawing, partWithoutDrawing]));
+    }
+
+    [Test]
+    public void Dependencies_WithoutDrawings_OnlyReturnsModels()
+    {
+        using var folder = new TemporaryFolder();
+        var assembly = folder.CreateFile("Assembly.sldasm");
+        folder.CreateFile("Assembly.slddrw");
+        var part = folder.CreateFile("Part.sldprt");
+        folder.CreateFile("Part.slddrw");
+        SetUpDependencies(assembly, "Part", part);
+
+        var dependencies = new Model(_mockModelDoc.Object).Dependencies(includeDrawings: false);
+
+        Assert.That(dependencies, Is.EquivalentTo([assembly, part]));
+    }
+
+    [Test]
+    public void Dependencies_ForDrawingWithUppercaseExtension_DoesNotListDrawingTwice()
+    {
+        using var folder = new TemporaryFolder();
+        var drawing = folder.CreateFile("Part.SLDDRW");
+        var part = folder.CreateFile("Part.SLDPRT");
+        SetUpDependencies(drawing, "Part", part);
+
+        var dependencies = new Model(_mockModelDoc.Object).Dependencies();
+
+        Assert.That(dependencies, Is.EquivalentTo([drawing, part]));
+    }
+
+    [Test]
+    public void Dependencies_WhenSolidWorksReturnsNull_OnlyReturnsSelf()
+    {
+        _mockModelDoc.Setup(x => x.GetDependencies2(true, true, false)).Returns((object) null);
+
+        var dependencies = new Model(_mockModelDoc.Object).Dependencies();
+
+        Assert.That(dependencies, Is.EqualTo([ @"C:\Test\Part.sldprt" ]));
+    }
+
+    [Test]
     public void ToString_ReturnsFormattedString()
     {
         _mockModelDoc.Setup(x => x.GetPathName()).Returns(@"C:\Test\Part.sldprt");
@@ -152,4 +208,30 @@ internal class ModelTest
     /// Example business logic method that can be tested with mocked IModel
     /// </summary>
     private static string GetPartNumber(IModel model) => !model.IsPart ? null : model.GetCustomProperty("PartNumber");
+
+    /// <summary>
+    /// Set the model path and its dependencies, which SolidWorks returns as alternating names and paths.
+    /// </summary>
+    private void SetUpDependencies(string modelPath, params string[] namesAndPaths)
+    {
+        _mockModelDoc.Setup(x => x.GetPathName()).Returns(modelPath);
+        _mockModelDoc.Setup(x => x.GetDependencies2(true, true, false)).Returns(namesAndPaths);
+    }
+
+    /// <summary>
+    /// A unique folder for tests that need real files. Is deleted on dispose.
+    /// </summary>
+    private sealed class TemporaryFolder : IDisposable
+    {
+        private readonly string _path = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))).FullName;
+
+        public string CreateFile(string fileName)
+        {
+            var filePath = Path.Combine(_path, fileName);
+            System.IO.File.WriteAllText(filePath, string.Empty);
+            return filePath;
+        }
+
+        public void Dispose() => Directory.Delete(_path, true);
+    }
 }
