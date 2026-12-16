@@ -273,8 +273,9 @@ public partial class CustomPropertiesUI : UserControl
 
         // Only change the material when the user has one selected. Select 'Remove Material' to clear it.
         // Nothing is selected when the part has no material, but also when its material is not in our databases. We should not remove it then.
+        // 'Remove Material' does not come from a database, so we pass null to remove the material.
         if (RawMaterialList.SelectedItem is Material material)
-            model.SetMaterial(material);
+            model.SetMaterial(material.DatabaseFileFound ? material : null);
 
         // Manufacturing Info
         var manufacturingInfo = new List<string>();
