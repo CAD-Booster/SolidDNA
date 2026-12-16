@@ -1,5 +1,6 @@
 using Moq;
 using NUnit.Framework;
+using SolidWorks.Interop.sldworks;
 
 namespace CADBooster.SolidDna.Test;
 
@@ -58,5 +59,29 @@ public class SolidWorksApplicationTest
             "Test message",
             SolidWorksMessageBoxIcon.Information,
             SolidWorksMessageBoxButtons.Ok), Times.Once);
+    }
+
+    [Test]
+    public void Dispose_StopsListeningToSolidWorks()
+    {
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        var application = new SolidWorksApplication(sldWorks.Object, 0);
+        var idleCount = 0;
+        application.Idle += () => idleCount++;
+
+        // Make sure we receive events before disposing
+        sldWorks.Raise(x => x.OnIdleNotify += null);
+        Assert.That(idleCount, Is.EqualTo(1));
+
+        application.Dispose();
+
+        sldWorks.Raise(x => x.OnIdleNotify += null);
+        Assert.That(idleCount, Is.EqualTo(1));
+        sldWorks.VerifyRemove(x => x.ActiveModelDocChangeNotify -= It.IsAny<DSldWorksEvents_ActiveModelDocChangeNotifyEventHandler>(), Times.Once);
+        sldWorks.VerifyRemove(x => x.DestroyNotify -= It.IsAny<DSldWorksEvents_DestroyNotifyEventHandler>(), Times.Once);
+        sldWorks.VerifyRemove(x => x.FileOpenPostNotify -= It.IsAny<DSldWorksEvents_FileOpenPostNotifyEventHandler>(), Times.Once);
+        sldWorks.VerifyRemove(x => x.FileNewNotify2 -= It.IsAny<DSldWorksEvents_FileNewNotify2EventHandler>(), Times.Once);
+        sldWorks.VerifyRemove(x => x.OnIdleNotify -= It.IsAny<DSldWorksEvents_OnIdleNotifyEventHandler>(), Times.Once);
     }
 }

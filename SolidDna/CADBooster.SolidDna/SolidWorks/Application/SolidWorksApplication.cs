@@ -1008,6 +1008,13 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
             // Flag as disposing
             Disposing = true;
 
+            // Stop listening to SolidWorks events
+            BaseObject.ActiveModelDocChangeNotify -= ActiveModelChanged;
+            BaseObject.DestroyNotify -= OnSolidWorksClosing;
+            BaseObject.FileOpenPostNotify -= FileOpenPostNotify;
+            BaseObject.FileNewNotify2 -= FileNewPostNotify;
+            BaseObject.OnIdleNotify -= OnIdleNotify;
+
             // Clean active model
             ActiveModel?.Dispose();
 
