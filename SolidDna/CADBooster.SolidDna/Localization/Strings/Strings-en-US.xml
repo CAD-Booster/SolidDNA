@@ -9,9 +9,11 @@
   <!-- ####################################### -->
 
   <!-- File -->
+  <String Name="FileUnexpectedError">An unknown error occurred while accessing a file</String>
   <String Name="FileCreateError">An error occurred while creating a new file</String>
 
   <!-- SolidWorks Application -->
+  <String Name="SolidWorksApplicationError">An unknown error occurred in the SolidWorks application</String>
   <String Name="SolidWorksApplicationFilePostOpenError">An error occurred during the post-file open event in the SolidWorks application</String>
   <String Name="SolidWorksApplicationFilePreOpenError">An error occurred during the pre-file open event in the SolidWorks application</String>
   <String Name="SolidWorksApplicationActiveModelChangedError">An error occurred during the active model changed event in the SolidWorks application</String>
@@ -21,12 +23,16 @@
   <String Name="SolidWorksApplicationFindMaterialsError">An error occurred attempting to find a material from a SolidWorks Materials database file</String>
   <String Name="SolidWorksApplicationVersionError">An error occurred attempting to get the SolidWorks version information</String>
   <String Name="SolidWorksApplicationIdleNotificationError">An error occurred when calling listeners of the Idle event</String>
+  <String Name="SolidWorksApplicationPreviewImageError">An error occurred trying to get the preview image of a model</String>
+  <String Name="SolidWorksApplicationCannotSetApplicationAtRuntime">Cannot set the SolidWorks application for testing because SolidWorks is running</String>
 
   <!-- SolidWorks Taskpane -->
+  <String Name="SolidWorksTaskpaneError">An unknown error occurred in the SolidWorks Taskpane</String>
   <String Name="SolidWorksTaskpaneCreateError">An error occurred creating the SolidWorks Taskpane</String>
   <String Name="SolidWorksTaskpaneAddControlError">An error occurred adding a control to a SolidWorks Taskpane</String>
 
   <!-- SolidWorks Model -->
+  <String Name="SolidWorksModelError">An unknown error occurred in a SolidWorks model</String>
   <String Name="SolidWorksModelGetMaterialError">An error occurred trying to get the material from a SolidWorks model</String>
   <String Name="SolidWorksModelGetMaterialIdMissingError">An error occurred trying to get the material from a SolidWorks model because the Id string was not long enough</String>
   <String Name="SolidWorksModelSetMaterialError">An error occurred trying to set the material of a SolidWorks model</String>
@@ -45,20 +51,36 @@
   <String Name="SolidWorksModelCloseFileError">An error occurred trying to close a file</String>
   <String Name="SolidWorksModelAssemblyComponentRigidFlexibleError">An error occurred trying to mark a sub-assembly component as rigid or flexible</String>
   <String Name="SolidWorksModelGetConfigurationError">An error occurred trying to get a configuration by its name. The configuration probably does not exist.</String>
+  <String Name="SolidWorksModelObjectNotSelectedError">An error occurred trying to select an object</String>
+  <String Name="SolidWorksModelTypeIncorrect">The type of the SolidWorks model is incorrect for this operation</String>
 
   <!-- Thread Helpers -->
   <String Name="ThreadInvokerNullError">Unable to find UI thread as Thread Invoker Enable was never called on a UI thread</String>
 
   <!-- SolidWorks Command Manager -->
+  <String Name="SolidWorksCommandManagerError">An unknown error occurred in the SolidWorks Command Manager</String>
   <String Name="SolidWorksCommandGroupCreateError">An error occurred adding a SolidWorks Command Group</String>
   <String Name="SolidWorksCommandGroupReActivateError">An error occurred activating a SolidWorks Command Group. It was already activated so must be removed before re-activating</String>
   <String Name="SolidWorksCommandGroupInvalidPathFormatError">An error occurred setting a SolidWorks Command Group Icon list path. The string was an invalid format</String>
   <String Name="SolidWorksCommandGroupActivateError">An error occurred activating a SolidWorks Command Group</String>
   <String Name="SolidWorksCommandGroupCreateTabError">An error occurred creating a SolidWorks Command Group Tab</String>
+  <String Name="SolidWorksCommandGroupGetCommandTabError">An error occurred getting a SolidWorks Command Tab</String>
+  <String Name="SolidWorksCommandGroupCreateTabBoxError">An error occurred creating a tab box in a SolidWorks Command Tab</String>
+  <String Name="SolidWorksCommandFlyoutReActivateError">An error occurred activating a SolidWorks flyout. It was already activated so must be removed before re-activating</String>
+  <String Name="SolidWorksCommandFlyoutPositionError">An error occurred adding an item to a SolidWorks flyout</String>
+  <String Name="SolidWorksCommandItemPositionError">An error occurred adding an item to a SolidWorks Command Group</String>
 
   <!-- Export Data -->
   <String Name="SolidWorksExportDataError">An unknown error occurred in the Export Data class</String>
   <String Name="SolidWorksExportDataGetPdfExportDataError">An error occurred calling SldWorks.GetExportFileData(1) to get PDF Export data</String>
   <String Name="SolidWorksExportDataPdfSetSheetsError">An error occurred calling SetSheets on the PDF Export Data object</String>
+
+  <!-- Geometry identification -->
+  <String Name="IdentificationArrayTooShortForPersistentId">The byte array is too short to be a persistent ID</String>
+  <String Name="IdentificationCannotGetPersistentId">An error occurred trying to get the persistent ID of an object</String>
+  <String Name="IdentificationPersistentIdNotFound">Could not find the persistent ID of an object. The object may not be selectable</String>
+  <String Name="IdentificationObjectNotFoundFromPersistentId">Could not find the object with the given persistent ID</String>
+  <String Name="IdentificationObjectNotFoundFromSketchPointId">Could not find the object with the given sketch point ID</String>
+  <String Name="IdentificationObjectNotFoundFromSketchSegmentId">Could not find the object with the given sketch segment ID</String>
 
 </Strings>

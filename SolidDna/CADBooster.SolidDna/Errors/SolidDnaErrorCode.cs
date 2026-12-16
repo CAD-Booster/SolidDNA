@@ -29,7 +29,7 @@ public enum SolidDnaErrorCode
     /// <summary>
     /// There was an error in the event for when a new file is about to be opened
     /// </summary>
-    SolidWorksApplicationFilePreOpenError = 9002,
+    SolidWorksApplicationFilePreOpenError = 9001,
 
     /// <summary>
     /// There was an error in the event for when a new file has finished opening
@@ -267,7 +267,7 @@ public enum SolidDnaErrorCode
     /// <summary>
     /// There was an error calling the SetSheets option on the export data object
     /// </summary>
-    SolidWorksExportDataPdfSetSheetsError = 13001,
+    SolidWorksExportDataPdfSetSheetsError = 13002,
 
     #endregion
 
