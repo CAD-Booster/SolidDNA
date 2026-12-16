@@ -1,6 +1,7 @@
 ﻿using SolidWorks.Interop.sldworks;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace CADBooster.SolidDna;
@@ -346,8 +347,8 @@ public class DrawingDocument : IDrawingDocument
         // Set line end style
         var segmentString = boldLineEnds ? "B," : "A,";
 
-        // Add segments
-        segmentString += string.Join(",", segments.Select(f => f.ToString()));
+        // Add segments. Always use a dot as decimal separator because the comma separates the segments.
+        segmentString += string.Join(",", segments.Select(f => f.ToString(CultureInfo.InvariantCulture)));
 
         // Add line style
         return mBaseObject.AddLineStyle(styleName, segmentString);
