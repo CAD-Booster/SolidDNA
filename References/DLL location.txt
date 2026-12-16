@@ -1,5 +1,5 @@
 For most DLLs:
 	C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS\api\redist
 	
-Get the Routing DLL from the main folder:
+Get SolidWorks.Interop.SWRoutingLib.dll from the main folder:
 	C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS
