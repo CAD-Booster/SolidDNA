@@ -330,7 +330,13 @@ public class CommandManager : SolidDnaObject<ICommandManager>
     private void RemoveCommandFlyout(CommandManagerFlyout flyout)
     {
         lock (mCommandFlyouts)
+        {
+            // Tell SOLIDWORKS to remove the flyout
             BaseObject.RemoveFlyoutGroup(flyout.UserId);
+
+            // Dispose our reference to it and unsubscribe from the static callback events.
+            flyout.Dispose();
+        }
     }
 
     /// <summary>
@@ -359,11 +365,13 @@ public class CommandManager : SolidDnaObject<ICommandManager>
     /// </summary>
     public override void Dispose()
     {
-        // Remove all command groups
-        mCommandGroups?.ForEach(f => RemoveCommandGroup(f));
+        // Remove all command groups. Clear the list so we don't remove them again when we are disposed twice.
+        mCommandGroups.ForEach(f => RemoveCommandGroup(f));
+        mCommandGroups.Clear();
 
         // Remove all command flyouts
-        mCommandFlyouts?.ForEach(RemoveCommandFlyout);
+        mCommandFlyouts.ForEach(RemoveCommandFlyout);
+        mCommandFlyouts.Clear();
 
         base.Dispose();
     }
