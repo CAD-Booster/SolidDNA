@@ -60,7 +60,7 @@ public class MaterialDatabase
     /// <returns>The material, or null when it is not in the list</returns>
     internal static Material FindMaterial(List<Material> materials, string materialName) =>
         materials.FirstOrDefault(x => x.Name == materialName) ??
-        materials.FirstOrDefault(x => string.Equals(x.Name, materialName, StringComparison.InvariantCultureIgnoreCase));
+        materials.FirstOrDefault(x => x.Name.EqualsIgnoreCase(materialName));
 
     /// <summary>
     /// Read all materials from the file. Throws when the file does not exist or cannot be read.

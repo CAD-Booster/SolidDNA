@@ -553,9 +553,9 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 // Get file type. Throws when the string is not long enough, but that gets caught by the SolidDnaErrors.Wrap method anyway.
                 var fileExtension = filePath.Substring(filePath.Length - 7);
                 var fileType =
-                    fileExtension.Equals(".sldprt", StringComparison.OrdinalIgnoreCase) ? DocumentType.Part :
-                    fileExtension.Equals(".sldasm", StringComparison.OrdinalIgnoreCase) ? DocumentType.Assembly :
-                    fileExtension.Equals(".slddrw", StringComparison.OrdinalIgnoreCase) ? DocumentType.Drawing : throw new ArgumentException("Unknown file type");
+                    fileExtension.EqualsIgnoreCase(".sldprt") ? DocumentType.Part :
+                    fileExtension.EqualsIgnoreCase(".sldasm") ? DocumentType.Assembly :
+                    fileExtension.EqualsIgnoreCase(".slddrw") ? DocumentType.Drawing : throw new ArgumentException("Unknown file type");
 
                 // Set errors and warnings
                 var errors = 0;

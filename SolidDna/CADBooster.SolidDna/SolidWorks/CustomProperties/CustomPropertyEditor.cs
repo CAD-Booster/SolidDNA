@@ -32,7 +32,7 @@ public class CustomPropertyEditor : SolidDnaObject<CustomPropertyManager>, ICust
     {
         // TODO: Add error checking and exception catching
 
-        return GetCustomProperties().Any(f => string.Equals(f.Name, name, System.StringComparison.InvariantCultureIgnoreCase));
+        return GetCustomProperties().Any(f => f.Name.EqualsIgnoreCase(name));
     }
 
     /// <summary>

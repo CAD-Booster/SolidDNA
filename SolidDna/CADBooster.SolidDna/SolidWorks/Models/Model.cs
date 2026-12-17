@@ -1152,7 +1152,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 // Get the materials from all databases with this name. There can be more than one.
                 var allMaterials = SolidWorksEnvironment.IApplication.GetMaterials();
                 var materials = allMaterials
-                    .Where(x => string.Equals(databaseName, Path.GetFileNameWithoutExtension(x.DatabasePathOrFilename), StringComparison.InvariantCultureIgnoreCase))
+                    .Where(x => databaseName.EqualsIgnoreCase(Path.GetFileNameWithoutExtension(x.DatabasePathOrFilename)))
                     .ToList();
 
                 // Find the material. If it was not found, fill in as much information as we have.

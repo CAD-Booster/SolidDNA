@@ -35,7 +35,7 @@ public class XmlFormatProvider : BaseFormatProvider, IResourceFormatProvider
         if (format.IsNullOrEmpty())
             return false;
 
-        return string.Equals("xml", format, StringComparison.CurrentCultureIgnoreCase);
+        return "xml".EqualsIgnoreCase(format);
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ public class XmlFormatProvider : BaseFormatProvider, IResourceFormatProvider
 
         // Get the first element that matches the given name (ignore case)
         var element = document.Root.Elements().FirstOrDefault(f => f.Attributes().Any(a => a.Name.LocalName == "Name") &&
-                                                                   string.Equals(name, f.Attributes().First(a => a.Name.LocalName == "Name").Value, StringComparison.CurrentCultureIgnoreCase));
+                                                                   name.EqualsIgnoreCase(f.Attributes().First(a => a.Name.LocalName == "Name").Value));
 
         // Return false if not found
         if (element == null)

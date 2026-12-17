@@ -33,5 +33,15 @@ public static class StringExtensions
     /// <param name="needle"></param>
     /// <returns></returns>
     [Pure]
-    public static bool ContainsIgnoreCase(this List<string> hayStack, string needle) => hayStack.Any(x => x.Equals(needle, StringComparison.InvariantCultureIgnoreCase));
+    public static bool ContainsIgnoreCase(this List<string> hayStack, string needle) => hayStack.Any(x => x.EqualsIgnoreCase(needle));
+
+    /// <summary>
+    /// Get if a string equals another string and ignores the case.
+    /// Is internal because add-ins often have their own method with this name, which would make their calls ambiguous.
+    /// </summary>
+    /// <param name="value"></param>
+    /// <param name="compareTo"></param>
+    /// <returns></returns>
+    [Pure]
+    internal static bool EqualsIgnoreCase(this string value, string compareTo) => string.Equals(value, compareTo, StringComparison.OrdinalIgnoreCase);
 }

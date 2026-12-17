@@ -454,10 +454,7 @@ public class Component : SolidDnaObject<Component2>, IComponent
     /// </summary>
     /// <param name="other"></param>
     /// <returns></returns>
-    public bool Equals(Component other) => other != null &&
-                                           string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase) &&
-                                           string.Equals(FilePath, other.FilePath, StringComparison.OrdinalIgnoreCase) &&
-                                           string.Equals(ConfigurationName, other.ConfigurationName, StringComparison.OrdinalIgnoreCase);
+    public bool Equals(Component other) => other != null && Name.EqualsIgnoreCase(other.Name) && FilePath.EqualsIgnoreCase(other.FilePath) && ConfigurationName.EqualsIgnoreCase(other.ConfigurationName);
 
     /// <Inheritdoc />
     public override bool Equals(object obj)

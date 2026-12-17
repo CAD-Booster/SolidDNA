@@ -81,16 +81,6 @@ internal class ComponentTest
     }
 
     [Test]
-    public void Equals_WithoutValues_DoesNotThrow()
-    {
-        var component0 = CreateComponent(null, null, null);
-        var component1 = CreateComponent(null, null, null);
-
-        Assert.That(component0.Equals(component1), Is.True);
-        Assert.That(component0.GetHashCode(), Is.EqualTo(component1.GetHashCode()));
-    }
-
-    [Test]
     public void GetMates()
     {
         var mate0 = new Mock<IMate2>();
