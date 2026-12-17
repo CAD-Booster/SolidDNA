@@ -96,7 +96,7 @@ internal class ModelTest
     [Test]
     public void ConfigurationNames_ReturnsNamesFromModelDoc()
     {
-        var configNames = new[] { "Default", "Config1", "Config2" };
+        string[] configNames = ["Default", "Config1", "Config2"];
         _mockModelDoc.Setup(x => x.GetConfigurationNames()).Returns(configNames);
         _mockModelDoc.Setup(x => x.GetType()).Returns((int) swDocumentTypes_e.swDocPART);
 

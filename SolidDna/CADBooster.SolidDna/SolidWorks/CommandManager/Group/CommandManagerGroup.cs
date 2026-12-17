@@ -278,8 +278,8 @@ public class CommandManagerGroup : SolidDnaObject<ICommandGroup>
     /// <returns></returns>
     private static List<List<ICommandManagerItem>> GetSplitListsAtSeparator(List<ICommandManagerItem> items)
     {
-        var currentList = new List<ICommandManagerItem>();
-        var results = new List<List<ICommandManagerItem>> { currentList }; // Always add the first list
+        List<ICommandManagerItem> currentList = [];
+        List<List<ICommandManagerItem>> results = [currentList]; // Always add the first list
 
         // Loop through each item in the original list.
         foreach (var item in items)
@@ -316,7 +316,7 @@ public class CommandManagerGroup : SolidDnaObject<ICommandGroup>
     private static List<TabItemData> GetTabItemData(List<ICommandManagerItem> items)
     {
         // Initiate new list of values
-        var tabItemData = new List<TabItemData>();
+        List<TabItemData> tabItemData = [];
 
         // Add each id and style to the list of tab data 
         foreach (var commandManagerItem in items)

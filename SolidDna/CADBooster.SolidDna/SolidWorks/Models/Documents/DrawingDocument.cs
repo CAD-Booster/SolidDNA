@@ -188,7 +188,7 @@ public class DrawingDocument : IDrawingDocument
     public void Views(Action<List<DrawingView>> viewsCallback)
     {
         // List of all views
-        var views = new List<DrawingView>();
+        List<DrawingView> views = [];
 
         // Get all views as an array of arrays
         var sheetArray = (object[]) mBaseObject.GetViews();

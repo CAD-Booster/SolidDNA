@@ -96,7 +96,7 @@ public class CustomPropertyEditor : SolidDnaObject<CustomPropertyManager>, ICust
         // TODO: Add error checking and exception catching
 
         // Create an empty list
-        var list = new List<CustomProperty>();
+        List<CustomProperty> list = [];
 
         // Get all properties
         var names = (string[]) BaseObject.GetNames();

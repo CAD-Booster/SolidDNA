@@ -1349,7 +1349,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     public List<string> Dependencies(bool includeSelf = true, bool includeDrawings = true)
     {
         // New list
-        var dependencies = new List<string>();
+        List<string> dependencies = [];
 
         // If we should add ourselves...
         if (includeSelf)
