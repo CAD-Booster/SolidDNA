@@ -736,8 +736,7 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 return materials?.FirstOrDefault(f => string.Equals(f.Name, materialName, StringComparison.InvariantCultureIgnoreCase));
             },
             SolidDnaErrorTypeCode.SolidWorksApplication,
-            SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError,
-            nameof(SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError));
+            SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError);
     }
 
     #region Private Helpers
