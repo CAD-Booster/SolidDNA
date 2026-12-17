@@ -45,6 +45,28 @@ public class SolidWorksApplicationTest
     }
 
     [Test]
+    public void GetMaterialDatabases_ReturnsDatabaseForEachPath()
+    {
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        sldWorks.Setup(x => x.GetMaterialDatabases()).Returns((string[])[@"C:\Steel.sldmat", @"C:\Wood.sldmat"]);
+
+        var databases = new SolidWorksApplication(sldWorks.Object, 0).GetMaterialDatabases();
+
+        Assert.That(databases.Select(x => x.FilePath), Is.EqualTo([@"C:\Steel.sldmat", @"C:\Wood.sldmat"]));
+    }
+
+    [Test]
+    public void GetMaterialDatabases_WhenSolidWorksReturnsNull_ReturnsEmptyList()
+    {
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        sldWorks.Setup(x => x.GetMaterialDatabases()).Returns((object) null);
+
+        Assert.That(new SolidWorksApplication(sldWorks.Object, 0).GetMaterialDatabases(), Is.Empty);
+    }
+
+    [Test]
     public void GetMaterials_WhenOneDatabaseIsMissing_ReturnsMaterialsFromOthers()
     {
         var databasePath = Path.GetTempFileName();

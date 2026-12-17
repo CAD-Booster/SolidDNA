@@ -4,10 +4,8 @@ using SolidWorks.Interop.swconst;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace CADBooster.SolidDna;
 
@@ -674,6 +672,20 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     #region Materials
 
     /// <summary>
+    /// Gets all material databases that SolidWorks knows. Does not read the files yet, so some files may not exist.
+    /// </summary>
+    /// <returns>The databases, or an empty list when there are none</returns>
+    public List<MaterialDatabase> GetMaterialDatabases()
+    {
+        // Get the full paths to the SLDMAT files.
+        // Should never return null since you can't remove all database paths yourself via the UI, but check anyway.
+        var databasePaths = (string[]) BaseObject.GetMaterialDatabases() ?? [];
+
+        // Wrap them
+        return databasePaths.Select(path => new MaterialDatabase(path)).ToList();
+    }
+
+    /// <summary>
     /// Gets a list of all materials in SolidWorks
     /// </summary>
     /// <param name="databasePath">If specified, limits the results to the specified database full path</param>
@@ -683,29 +695,24 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
         return SolidDnaErrors.Wrap(() =>
             {
                 // Create an empty list
-                var list = new List<Material>();
+                List<Material> list = [];
 
-                // If we are using a specified database, use that
+                // If we are using a specified database, only read that one. Throws when it cannot be read.
                 if (databasePath != null)
-                    list.AddRange(ReadMaterials(databasePath));
+                    list.AddRange(new MaterialDatabase(databasePath).GetMaterials());
                 else
                 {
-                    // Otherwise, get all known ones
-                    // Get the list of material databases (full paths to SLDMAT files).
-                    // Should never return null since you can't remove all database paths yourself via the UI, but check anyway.
-                    var databasePaths = (string[]) BaseObject.GetMaterialDatabases() ?? [];
-
-                    // Get materials from each
-                    foreach (var path in databasePaths)
+                    // Otherwise, get the materials from all known databases
+                    foreach (var database in GetMaterialDatabases())
                     {
                         try
                         {
-                            list.AddRange(ReadMaterials(path));
+                            list.AddRange(database.GetMaterials());
                         }
                         catch (SolidDnaException e)
                         {
                             // Don't let one bad database stop us from reading the others
-                            Logger.LogErrorSource($"Could not read material database {path}", exception: e);
+                            Logger.LogErrorSource($"Could not read material database {database.FilePath}", exception: e);
                         }
                     }
                 }
@@ -720,6 +727,7 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// <summary>
     /// Attempts to find the material from a SolidWorks material database file (SLDMAT)
     /// If found, returns the full information about the material
+    /// Prefers an exact match and ignores casing when there is none.
     /// </summary>
     /// <param name="databasePath">The full path to the database</param>
     /// <param name="materialName">The material name to find</param>
@@ -733,65 +741,11 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 var materials = GetMaterials(databasePath);
 
                 // Return if found the material with the same name
-                return materials?.FirstOrDefault(f => string.Equals(f.Name, materialName, StringComparison.InvariantCultureIgnoreCase));
+                return MaterialDatabase.FindMaterial(materials ?? [], materialName);
             },
             SolidDnaErrorTypeCode.SolidWorksApplication,
             SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError);
     }
-
-    #region Private Helpers
-
-    /// <summary>
-    /// Reads all materials from a material database
-    /// </summary>
-    /// <param name="databasePath">The database to read</param>
-    /// <returns>All materials in the database, or an empty list when there are none</returns>
-    private static List<Material> ReadMaterials(string databasePath)
-    {
-        // First make sure the file exists
-        if (!File.Exists(databasePath)) 
-            throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksApplication, SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileNotFoundError, databasePath));
-
-        try
-        {
-            // File should be an XML document, so attempt to read that
-            using var stream = File.Open(databasePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            // Try and parse the Xml
-            var xmlDoc = XDocument.Load(stream);
-
-            var materials = new List<Material>();
-
-            // Iterate all classification nodes and inside are the materials
-            xmlDoc.Root.Elements("classification").ToList().ForEach(f =>
-            {
-                // Get classification name
-                var classification = f.Attribute("name")?.Value;
-
-                // Iterate all materials
-                f.Elements("material").ToList().ForEach(material =>
-                {
-                    // Add them to the list
-                    materials.Add(new Material
-                    {
-                        DatabasePathOrFilename = databasePath,
-                        DatabaseFileFound = true,
-                        Classification = classification,
-                        Name = material.Attribute("name")?.Value,
-                        Description = material.Attribute("description")?.Value,
-                    });
-                });
-            });
-
-            return materials;
-        }
-        catch (Exception e)
-        {
-            // If we crashed for any reason during parsing, wrap in SolidDna exception
-            throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksApplication, SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileFormatError, databasePath), e);
-        }
-    }
-
-    #endregion
 
     #endregion
 
