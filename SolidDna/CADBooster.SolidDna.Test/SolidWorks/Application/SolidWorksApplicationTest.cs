@@ -111,6 +111,16 @@ public class SolidWorksApplicationTest
     }
 
     [Test]
+    public void OpenDocuments_WhenSolidWorksReturnsNull_ReturnsNothing()
+    {
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        sldWorks.Setup(x => x.GetDocuments()).Returns((object) null);
+
+        Assert.That(new SolidWorksApplication(sldWorks.Object, 0).OpenDocuments(), Is.Empty);
+    }
+
+    [Test]
     public void ShowMessageBox_WhenCalled_InvokesMockMethod()
     {
         _mockApplication

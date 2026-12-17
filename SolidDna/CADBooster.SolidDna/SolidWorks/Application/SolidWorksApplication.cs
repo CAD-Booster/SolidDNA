@@ -545,7 +545,7 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     public IEnumerable<Model> OpenDocuments()
     {
         // Loop each child
-        foreach (ModelDoc2 modelDoc in (object[]) BaseObject.GetDocuments())
+        foreach (ModelDoc2 modelDoc in (object[]) BaseObject.GetDocuments() ?? [])
         {
             // Create safe model
             using var model = new Model(modelDoc);
