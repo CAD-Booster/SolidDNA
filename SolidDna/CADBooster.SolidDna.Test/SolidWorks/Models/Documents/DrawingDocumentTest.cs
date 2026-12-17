@@ -2,7 +2,7 @@ using Moq;
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Models.Documents;
 
 [TestFixture]
 internal class DrawingDocumentTest

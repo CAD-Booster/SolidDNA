@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 using System;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Extensions;
 
 [TestFixture]
 internal class ArrayExtensionsTest

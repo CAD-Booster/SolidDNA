@@ -5,7 +5,7 @@ using SolidWorks.Interop.swconst;
 using System;
 using System.IO;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Models;
 
 [TestFixture]
 internal class ModelTest

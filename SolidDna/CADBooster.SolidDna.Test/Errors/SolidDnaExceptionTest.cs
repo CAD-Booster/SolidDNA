@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using System;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Errors;
 
 [TestFixture]
 internal class SolidDnaExceptionTest

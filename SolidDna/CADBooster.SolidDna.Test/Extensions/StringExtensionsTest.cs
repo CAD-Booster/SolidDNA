@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 using System.Collections.Generic;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Extensions;
 
 [TestFixture]
 internal class StringExtensionsTest

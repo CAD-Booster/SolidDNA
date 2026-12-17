@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Models.Feature;
 
 [TestFixture]
 internal class ModelFeatureTest
@@ -19,7 +19,7 @@ internal class ModelFeatureTest
     [Test]
     public void CreateOrNull_FromFeature_SetsProperties()
     {
-        var feature = new Mock<Feature>(MockBehavior.Strict);
+        var feature = new Mock<global::SolidWorks.Interop.sldworks.Feature>(MockBehavior.Strict);
         var specificFeature = new Mock<IAttribute>();
         var featureData = new Mock<IGroundPlaneFeatureData>();
         feature.Setup(x => x.GetSpecificFeature2()).Returns(specificFeature.Object);

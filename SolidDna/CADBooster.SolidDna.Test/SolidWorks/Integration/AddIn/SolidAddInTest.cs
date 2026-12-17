@@ -4,7 +4,7 @@ using SolidWorks.Interop.sldworks;
 using System;
 using System.Collections.Generic;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Integration.AddIn;
 
 [TestFixture]
 internal class SolidAddInTest

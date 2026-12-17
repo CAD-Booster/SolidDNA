@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Models.Feature;
 
 [TestFixture]
 internal class ModelFeatureExtensionsTest
@@ -12,7 +12,7 @@ internal class ModelFeatureExtensionsTest
     {
         var configuration = new Mock<Configuration>();
         configuration.Setup(x => x.Name).Returns("Config1");
-        var feature = new Mock<Feature>();
+        var feature = new Mock<global::SolidWorks.Interop.sldworks.Feature>();
         feature.Setup(f => f.GetSpecificFeature2()).Returns(configuration.Object);
         var modelFeature = new ModelFeature(feature.Object);
 
@@ -28,7 +28,7 @@ internal class ModelFeatureExtensionsTest
     public void AsSketch()
     {
         var sketch = new Mock<Sketch>();
-        var feature = new Mock<Feature>();
+        var feature = new Mock<global::SolidWorks.Interop.sldworks.Feature>();
         feature.Setup(f => f.GetSpecificFeature2()).Returns(sketch.Object);
         var modelFeature = new ModelFeature(feature.Object);
 
