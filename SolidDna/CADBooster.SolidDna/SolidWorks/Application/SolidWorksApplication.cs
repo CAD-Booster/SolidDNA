@@ -253,9 +253,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// <returns></returns>
     private int FileNewPostNotify(object newDocument, int documentType, string templatePath)
     {
-        // Inform listeners
-        FileCreated(mActiveModel);
-
         // IMPORTANT: This is needed after a new file is created as the model COM reference
         //            is created on ActiveModelChanged, and then the file is created after
         // 
@@ -269,7 +266,11 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
         //            of its COM reference again if this is the first time the file is 
         //            saved. To fix that we wait for idle and reload the model information
         //            again. This fix is inside Model.cs FileSavePostNotify
-        ReloadActiveModelInformation();
+        ReplaceActiveModel();
+
+        // Inform listeners
+        FileCreated(mActiveModel);
+        ActiveModelInformationChanged(mActiveModel);
 
         // NOTE: 0 is OK, anything else is an error
         return 0;
@@ -352,9 +353,20 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     internal static void RemoveViewOnlyFilePath(string filePath) => ViewOnlyFilePaths.Remove(filePath?.ToLower());
 
     /// <summary>
-    /// Reloads all the variables, data and COM objects for the newly available SolidWorks model/state
+    /// Reload all the variables, data and COM objects for the newly available SolidWorks model/state
     /// </summary>
     private void ReloadActiveModelInformation()
+    {
+        ReplaceActiveModel();
+
+        // Inform listeners
+        ActiveModelInformationChanged(mActiveModel);
+    }
+
+    /// <summary>
+    /// Replace the active model without informing listeners.
+    /// </summary>
+    private void ReplaceActiveModel()
     {
         // First clean-up any previous SW data
         CleanActiveModelData();
@@ -369,9 +381,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
             mActiveModel.ModelInformationChanged += ActiveModel_InformationChanged;
             mActiveModel.ModelClosing += ActiveModel_Closing;
         }
-
-        // Inform listeners
-        ActiveModelInformationChanged(mActiveModel);
     }
 
     /// <summary>

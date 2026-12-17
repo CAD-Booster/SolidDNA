@@ -1,6 +1,7 @@
 using Moq;
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -42,6 +43,31 @@ public class SolidWorksApplicationTest
 
         // Assert
         Assert.That(cookie, Is.EqualTo(12345));
+    }
+
+    [Test]
+    public void FileCreated_PassesModelThatStaysActive()
+    {
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        sldWorks.Setup(x => x.IActiveDoc2).Returns(new Mock<ModelDoc2>().Object);
+        sldWorks.Setup(x => x.GetDocumentCount()).Returns(1);
+        var application = new SolidWorksApplication(sldWorks.Object, 0);
+
+        List<string> events = [];
+        Model createdModel = null;
+        application.ActiveModelInformationChanged += _ => events.Add("ActiveModelInformationChanged");
+        application.FileCreated += model =>
+        {
+            events.Add("FileCreated");
+            createdModel = model;
+        };
+
+        sldWorks.Raise(x => x.FileNewNotify2 += null, null, 1, "");
+
+        Assert.That(events, Is.EqualTo(["FileCreated", "ActiveModelInformationChanged"]));
+        Assert.That(createdModel, Is.SameAs(application.ActiveModel));
+        Assert.That(createdModel.UnsafeObject, Is.Not.Null);
     }
 
     [Test]
