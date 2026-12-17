@@ -106,7 +106,9 @@ Once you have Visual Studio open:
     5. The result should be something like this:
 
 ```csharp
+using System;
 using System.Runtime.InteropServices;
+using System.Windows;
 using CADBooster.SolidDna;
 
 namespace CADBooster.MyFirstPlugin;
@@ -152,6 +154,17 @@ public class MyAddIn : SolidAddIn
     {
         // Is called third. Here you do general add-in startup stuff. 
 		// You can also do startup work in your plugin's ConnectedToSolidWorks method, but that runs later.
+    }
+
+    /// <summary>
+    /// Called when an unhandled exception stops the add-in from starting. Everything the add-in has created is removed right after this.
+    /// </summary>
+    public override void StartupFailed(Exception exception)
+    {
+        // Optional, requires a SolidDNA version newer than 4.0.0. Use it to tell the user why your add-in does not start.
+        // Use a Windows message box because the connection to SOLIDWORKS may not be ready yet.
+        // To keep your add-in loaded when a less important part fails, catch that exception yourself.
+        MessageBox.Show($"{SolidWorksAddInTitle} could not start: {exception.Message}");
     }
 }
 ```

@@ -1,4 +1,4 @@
-﻿using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swpublished;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ namespace CADBooster.SolidDna;
 /// <summary>
 /// Integrates into SolidWorks as an add-in and registers for callbacks provided by SolidWorks
 /// 
-/// IMPORTANT: The class that overrides <see cref="ISwAddin"/> MUST be the same class that 
+/// IMPORTANT: The class that overrides <see cref="ISwAddin"/> MUST be the same class that
 /// contains the ComRegister and ComUnregister functions due to how SolidWorks loads add-ins
 /// </summary>
 public abstract class SolidAddIn : ISwAddin
@@ -33,7 +33,7 @@ public abstract class SolidAddIn : ISwAddin
     public CommandManager CommandManager { get; private set; }
 
     /// <summary>
-    /// Default title for an add-in. If you don't override this title, we use the title of the first loaded plug-in. 
+    /// Default title for an add-in. If you don't override this title, we use the title of the first loaded plug-in.
     /// </summary>
     public static string DefaultAddInTitle => "CADBooster SolidDna AddIn";
 
@@ -77,6 +77,7 @@ public abstract class SolidAddIn : ISwAddin
     /// <summary>
     /// Called once SolidWorks has unloaded our add-in.
     /// Now is a good time to clean up task panes, menu bars or anything else.
+    /// Is also called when starting the add-in fails, so <see cref="ConnectedToSolidWorks"/> may not have been called before this.
     /// </summary>
     public event Action DisconnectedFromSolidWorks = () => { };
 
@@ -97,7 +98,7 @@ public abstract class SolidAddIn : ISwAddin
     #region Public Abstract / Virtual Methods
 
     /// <summary>
-    /// Specific application startup code when SolidWorks is connected 
+    /// Specific application startup code when SolidWorks is connected
     /// and before any plug-ins or listeners are informed.
     /// Runs after <see cref="PreConnectToSolidWorks"/> and after <see cref="PreLoadPlugIns"/>.
     /// </summary>
@@ -130,12 +131,20 @@ public abstract class SolidAddIn : ISwAddin
     /// <returns></returns>
     public abstract void PreLoadPlugIns();
 
+    /// <summary>
+    /// Called when an unhandled exception occurs while starting the add-in. Override this to inform the user.
+    /// SolidWorks will not load the add-in, so everything it has created is removed right after this.
+    /// To keep the add-in loaded when a non-essential part fails, catch the exception yourself.
+    /// </summary>
+    /// <param name="exception">The exception that stopped the add-in from starting</param>
+    public virtual void StartupFailed(Exception exception) { }
+
     #endregion
 
     #region SolidWorks Add-in Callbacks
 
     /// <summary>
-    /// Receives all callbacks from command manager items and flyouts. 
+    /// Receives all callbacks from command manager items and flyouts.
     /// We tell SolidWorks to call a method in the <see cref="SolidAddIn"/> class in <see cref="SetUpCallbacks"/>, it will always look for a method named Callback.
     /// We tell it to call this method in <see cref="CommandManagerGroup.AddCommandItem"/> and <see cref="CommandManagerFlyout.AddCommandItem"/>.
     /// We forward this to <see cref="PlugInIntegration.OnCallback"/>, which then finds the correct command manager item or flyout and calls its OnClick method.
@@ -150,7 +159,7 @@ public abstract class SolidAddIn : ISwAddin
     }
 
     /// <summary>
-    /// Receives state request callbacks from command manager items and flyouts. 
+    /// Receives state request callbacks from command manager items and flyouts.
     /// We tell SolidWorks to call a method in the <see cref="SolidAddIn"/> class in <see cref="SetUpCallbacks"/>, it will always look for a method named ItemStateCheck.
     /// We tell it to call this method in <see cref="CommandManagerGroup.AddCommandItem"/> and <see cref="CommandManagerFlyout.AddCommandItem"/>.
     /// We forward this to <see cref="PlugInIntegration.OnItemStateCheck"/>, which then finds the correct command manager item or flyout and calls its OnEnableStateCheck method.
@@ -245,6 +254,14 @@ public abstract class SolidAddIn : ISwAddin
             // Log it
             Logger.LogCriticalSource($"Unexpected error: {e}");
 
+            // Let the add-in inform the user
+            TryCleanUpStep(() => StartupFailed(e));
+
+            // Clean up now because SolidWorks never calls DisconnectFromSW when we return false.
+            // Otherwise, task panes and menus stay visible and the user cannot disable the add-in to remove them.
+            CleanUp();
+
+            // Tell SolidWorks that the add-in is not loaded
             return false;
         }
     }
@@ -258,34 +275,62 @@ public abstract class SolidAddIn : ISwAddin
         // Log it
         Logger.LogDebugSource($"{SolidWorksAddInTitle} Disconnected from SolidWorks...");
 
+        // Inform listeners and remove everything we have created
+        CleanUp();
+
+        // Clear our reference
+        PlugInIntegration = null;
+
+        // Return ok
+        return true;
+    }
+
+    /// <summary>
+    /// Inform listeners that we are disconnected and remove everything this add-in has created.
+    /// Used when SolidWorks unloads the add-in (when everything works as expected) and when starting the add-in fails.
+    /// </summary>
+    private void CleanUp()
+    {
         // Log it
         Logger.LogDebugSource($"Firing DisconnectedFromSolidWorks...");
 
         // Inform listeners
-        DisconnectedFromSolidWorks();
+        TryCleanUpStep(() => DisconnectedFromSolidWorks());
 
         // And plug-in listeners
-        PlugInIntegration.DisconnectedFromSolidWorks(this);
+        TryCleanUpStep(() => PlugInIntegration.DisconnectedFromSolidWorks(this));
 
         // Log it
         Logger.LogDebugSource($"Tearing down...");
 
+        // Remove menus, toolbars and flyouts
+        CommandManager?.Dispose();
+        CommandManager = null;
+
         // Remove it from the list and tear down SOLIDWORKS when it was the last add-in.
         AddInIntegration.RemoveAddInAndTearDownSolidWorksWhenLast(this);
 
-        // Remove the loggers for this add-in
+        // Remove the loggers for this add-in. Do this last so we can log everything that goes wrong above.
         Logger.RemoveLoggers(this);
-
-        // Clear our references
-        CommandManager?.Dispose();
-        CommandManager = null;
-        PlugInIntegration = null;
 
         // Reset mLoaded so we can restart this add-in
         mLoaded = false;
+    }
 
-        // Return ok
-        return true;
+    /// <summary>
+    /// Run a clean-up step that calls code of the add-in or its plug-ins. Logs exceptions instead of throwing them, so the next steps always run.
+    /// </summary>
+    /// <param name="step">The action to run</param>
+    private static void TryCleanUpStep(Action step)
+    {
+        try
+        {
+            step();
+        }
+        catch (Exception e)
+        {
+            Logger.LogCriticalSource($"Unexpected error while cleaning up: {e}");
+        }
     }
 
     /// <summary>
