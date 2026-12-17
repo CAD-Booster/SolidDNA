@@ -1149,22 +1149,14 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var databaseName = ids[0];
                 var materialName = ids[1];
 
-                // See if we have a database file with the same name
-                var fullPath = SolidWorksEnvironment.IApplication.GetMaterials()?.FirstOrDefault(f =>
-                    string.Equals(databaseName, Path.GetFileNameWithoutExtension(f.DatabasePathOrFilename), StringComparison.InvariantCultureIgnoreCase));
-                var found = fullPath != null;
+                // Get the materials from all databases with this name. There can be more than one.
+                var allMaterials = SolidWorksEnvironment.IApplication.GetMaterials();
+                var materials = allMaterials
+                    .Where(x => string.Equals(databaseName, Path.GetFileNameWithoutExtension(x.DatabasePathOrFilename), StringComparison.InvariantCultureIgnoreCase))
+                    .ToList();
 
-                // Now we have the file, try and find the material from it
-                if (found)
-                {
-                    var foundMaterial = SolidWorksEnvironment.IApplication.FindMaterial(fullPath.DatabasePathOrFilename, materialName);
-                    if (foundMaterial != null)
-                        return foundMaterial;
-                }
-
-                // If we got here, the material was not found
-                // So fill in as much information as we have
-                return new Material { DatabasePathOrFilename = databaseName, Name = materialName };
+                // Find the material. If it was not found, fill in as much information as we have.
+                return MaterialDatabase.FindMaterial(materials, materialName) ?? new Material { DatabasePathOrFilename = databaseName, Name = materialName };
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelGetMaterialError);

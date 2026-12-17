@@ -203,6 +203,36 @@ internal class ModelTest
     }
 
     [Test]
+    public void GetMaterial_SearchesAllDatabasesWithSameName()
+    {
+        var expected = new Material { Name = "S235", DatabasePathOrFilename = @"D:\Other folder\Steel.sldmat" };
+        _mockModelDoc.Setup(x => x.MaterialIdName).Returns("steel|S235");
+        _mockApplication.Setup(x => x.GetMaterials(null)).Returns(
+        [
+            new Material { Name = "S235", DatabasePathOrFilename = @"C:\Materials\Supplier.sldmat" },
+            new Material { Name = "S355", DatabasePathOrFilename = @"C:\Materials\Steel.sldmat" },
+            expected,
+        ]);
+
+        var material = new Model(_mockModelDoc.Object).GetMaterial();
+
+        Assert.That(material, Is.SameAs(expected));
+    }
+
+    [Test]
+    public void GetMaterial_WhenNotFound_ReturnsNames()
+    {
+        _mockModelDoc.Setup(x => x.MaterialIdName).Returns("Steel|S235");
+        _mockApplication.Setup(x => x.GetMaterials(null)).Returns([]);
+
+        var material = new Model(_mockModelDoc.Object).GetMaterial();
+
+        Assert.That(material.Name, Is.EqualTo("S235"));
+        Assert.That(material.DatabasePathOrFilename, Is.EqualTo("Steel"));
+        Assert.That(material.DatabaseFileFound, Is.False);
+    }
+
+    [Test]
     public void ToString_ReturnsFormattedString()
     {
         _mockModelDoc.Setup(x => x.GetPathName()).Returns(@"C:\Test\Part.sldprt");

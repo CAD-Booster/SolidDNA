@@ -694,26 +694,24 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
         // Wrap any error
         return SolidDnaErrors.Wrap(() =>
             {
+                // If we are using a specified database, only read that one. Throws when it cannot be read.
+                if (databasePath != null)
+                    return new MaterialDatabase(databasePath).GetMaterials().OrderBy(x => x.DisplayName).ToList();
+                
                 // Create an empty list
                 List<Material> list = [];
 
-                // If we are using a specified database, only read that one. Throws when it cannot be read.
-                if (databasePath != null)
-                    list.AddRange(new MaterialDatabase(databasePath).GetMaterials());
-                else
+                // Otherwise, get the materials from all known databases
+                foreach (var database in GetMaterialDatabases())
                 {
-                    // Otherwise, get the materials from all known databases
-                    foreach (var database in GetMaterialDatabases())
+                    try
                     {
-                        try
-                        {
-                            list.AddRange(database.GetMaterials());
-                        }
-                        catch (SolidDnaException e)
-                        {
-                            // Don't let one bad database stop us from reading the others
-                            Logger.LogErrorSource($"Could not read material database {database.FilePath}", exception: e);
-                        }
+                        list.AddRange(database.GetMaterials());
+                    }
+                    catch (SolidDnaException e)
+                    {
+                        // Don't let one bad database stop us from reading the others
+                        Logger.LogErrorSource($"Could not read material database {database.FilePath}", exception: e);
                     }
                 }
 
