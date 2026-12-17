@@ -1415,7 +1415,11 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var warnings = 0;
 
                 // Try and save the model using the Save3 method
-                BaseObject.Save3((int) options, ref errors, ref warnings);
+                var successful = BaseObject.Save3((int) options, ref errors, ref warnings);
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
 
                 // Add any errors and warnings
                 result.AddErrorsAndWarnings(errors, warnings);
@@ -1461,11 +1465,15 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var warnings = 0;
 
                 // Try and save the model using the SaveAs method
-                BaseObject.Extension.SaveAs(savePath, (int) version, (int) options, pdfExportData?.ExportData, ref errors, ref warnings);
+                var successful = BaseObject.Extension.SaveAs(savePath, (int) version, (int) options, pdfExportData?.ExportData, ref errors, ref warnings);
 
                 // If this fails, try another way
                 if (errors != 0)
-                    BaseObject.SaveAs4(savePath, (int) version, (int) options, ref errors, ref warnings);
+                    successful = BaseObject.SaveAs4(savePath, (int) version, (int) options, ref errors, ref warnings);
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
 
                 // Add any errors and warnings
                 result.AddErrorsAndWarnings(errors, warnings);
@@ -1520,13 +1528,11 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var errors = 0;
                 var warnings = 0;
 
+                bool successful;
                 if (filename == null && revisionComment == null)
                 {
                     // Save without an options object. 3DExperience will give this file a name.
-                    BaseObject.Extension.SaveTo3DExperience(null, ref errors, ref warnings);
-
-                    // Add any errors and warnings
-                    result.AddErrorsAndWarnings(errors, warnings);
+                    successful = BaseObject.Extension.SaveTo3DExperience(null, ref errors, ref warnings);
                 }
                 else
                 {
@@ -1540,11 +1546,15 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                         options.SetRevisionComments(revisionComment);
 
                     // Save to 3DExperience
-                    BaseObject.Extension.SaveTo3DExperience(options, ref errors, ref warnings);
-
-                    // Add any errors and warnings
-                    result.AddErrorsAndWarnings(errors, warnings);
+                    successful = BaseObject.Extension.SaveTo3DExperience(options, ref errors, ref warnings);
                 }
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
+
+                // Add any errors and warnings
+                result.AddErrorsAndWarnings(errors, warnings);
 
                 // If successful, and this is not a new file 
                 // (otherwise the RCW changes and SolidWorksApplication has to reload ActiveModel)...
