@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace CADBooster.SolidDna;
 
@@ -1047,7 +1048,7 @@ public class ModelFeature : SharedSolidDnaObject<Feature>, IModelFeature
     }
 
     /// <summary>
-    /// Sets a custom property to the given value.
+    /// Sets a custom property to the given value and creates it as text when it does not exist yet. An existing property keeps its type.
     /// Only works for Cut List Folders and the Weldment feature.
     /// </summary>
     /// <param name="name">The name of the property</param>
@@ -1058,6 +1059,21 @@ public class ModelFeature : SharedSolidDnaObject<Feature>, IModelFeature
         using var editor = GetCustomPropertyEditor();
         // Set the property
         editor.SetCustomProperty(name, value);
+    }
+
+    /// <summary>
+    /// Sets a custom property to the given value and creates it with the given type when it does not exist yet.
+    /// Only works for Cut List Folders and the Weldment feature.
+    /// </summary>
+    /// <param name="name">The name of the property</param>
+    /// <param name="value">The value of the property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
+    public void SetCustomProperty(string name, string value, swCustomInfoType_e type)
+    {
+        // Get the custom property editor
+        using var editor = GetCustomPropertyEditor();
+        // Set the property
+        editor.SetCustomProperty(name, value, type);
     }
 
     #endregion

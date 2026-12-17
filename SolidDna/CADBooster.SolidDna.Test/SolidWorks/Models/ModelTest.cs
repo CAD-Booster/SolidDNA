@@ -233,6 +233,17 @@ internal class ModelTest
     }
 
     [Test]
+    public void SetCustomProperty_WithType_PassesTypeAndConfiguration()
+    {
+        var manager = new Mock<CustomPropertyManager>();
+        _mockExtension.Setup(x => x.get_CustomPropertyManager("Default")).Returns(manager.Object);
+
+        new Model(_mockModelDoc.Object).SetCustomProperty("Weight", "12.5", swCustomInfoType_e.swCustomInfoNumber, "Default");
+
+        manager.Verify(x => x.Add3("Weight", (int) swCustomInfoType_e.swCustomInfoNumber, "12.5", (int) swCustomPropertyAddOption_e.swCustomPropertyReplaceValue), Times.Once);
+    }
+
+    [Test]
     public void ToString_ReturnsFormattedString()
     {
         _mockModelDoc.Setup(x => x.GetPathName()).Returns(@"C:\Test\Part.sldprt");

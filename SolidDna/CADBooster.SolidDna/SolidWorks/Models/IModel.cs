@@ -292,9 +292,23 @@ public interface IModel : IDisposable
     string GetCustomProperty(string name, string configuration = null, bool resolved = false);
 
     /// <summary>
-    /// Sets a custom property to the given value.
+    /// Sets a custom property to the given value and creates it as text when it does not exist yet. An existing property keeps its type.
+    /// If a configuration is specified then the configuration-specific property is set
     /// </summary>
+    /// <param name="name">The name of the property</param>
+    /// <param name="value">The value of the property</param>
+    /// <param name="configuration">The configuration to set the properties from, otherwise set custom property</param>
     void SetCustomProperty(string name, string value, string configuration = null);
+
+    /// <summary>
+    /// Sets a custom property to the given value and creates it with the given type when it does not exist yet.
+    /// If a configuration is specified then the configuration-specific property is set
+    /// </summary>
+    /// <param name="name">The name of the property</param>
+    /// <param name="value">The value of the property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
+    /// <param name="configuration">The configuration to set the properties from, otherwise set custom property</param>
+    void SetCustomProperty(string name, string value, swCustomInfoType_e type, string configuration = null);
 
     /// <summary>
     /// Deletes a custom property by the given name
