@@ -1,6 +1,8 @@
 using Moq;
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
+using System.IO;
+using System.Linq;
 
 namespace CADBooster.SolidDna.Test.SolidWorks.Application;
 
@@ -40,6 +42,50 @@ public class SolidWorksApplicationTest
 
         // Assert
         Assert.That(cookie, Is.EqualTo(12345));
+    }
+
+    [Test]
+    public void GetMaterials_WhenOneDatabaseIsMissing_ReturnsMaterialsFromOthers()
+    {
+        var databasePath = Path.GetTempFileName();
+        try
+        {
+            System.IO.File.WriteAllText(databasePath, """<materials><classification name="Steel"><material name="S235" /></classification></materials>""");
+            var sldWorks = new Mock<SldWorks>();
+            sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+            sldWorks.Setup(x => x.GetMaterialDatabases()).Returns((string[])[@"C:\Missing.sldmat", databasePath]);
+
+            var materials = new SolidWorksApplication(sldWorks.Object, 0).GetMaterials();
+
+            Assert.That(materials.Select(x => x.DisplayName), Is.EqualTo(["S235 (Steel)"]));
+        }
+        finally
+        {
+            System.IO.File.Delete(databasePath);
+        }
+    }
+
+    [Test]
+    public void GetMaterials_WhenSpecifiedDatabaseIsCorrupt_Throws()
+    {
+        var databasePath = Path.GetTempFileName();
+        try
+        {
+            System.IO.File.WriteAllText(databasePath, "<materials>");
+            var sldWorks = new Mock<SldWorks>();
+            sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+            var application = new SolidWorksApplication(sldWorks.Object, 0);
+
+            var exception = Assert.Throws<SolidDnaException>(() => application.GetMaterials(databasePath));
+
+            var innerException = (SolidDnaException) exception.InnerException;
+            Assert.That(innerException.SolidDnaError.ErrorCodeValue, Is.EqualTo(SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileFormatError));
+            Assert.That(innerException.Message, Does.Contain(databasePath));
+        }
+        finally
+        {
+            System.IO.File.Delete(databasePath);
+        }
     }
 
     [Test]

@@ -687,18 +687,26 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
 
                 // If we are using a specified database, use that
                 if (databasePath != null)
-                    ReadMaterials(databasePath, ref list);
+                    list.AddRange(ReadMaterials(databasePath));
                 else
                 {
                     // Otherwise, get all known ones
-                    // Get the list of material databases (full paths to SLDMAT files)
-                    var databasePaths = (string[]) BaseObject.GetMaterialDatabases();
+                    // Get the list of material databases (full paths to SLDMAT files).
+                    // Should never return null since you can't remove all database paths yourself via the UI, but check anyway.
+                    var databasePaths = (string[]) BaseObject.GetMaterialDatabases() ?? [];
 
                     // Get materials from each
-                    if (databasePaths != null)
+                    foreach (var path in databasePaths)
                     {
-                        foreach (var path in databasePaths)
-                            ReadMaterials(path, ref list);
+                        try
+                        {
+                            list.AddRange(ReadMaterials(path));
+                        }
+                        catch (SolidDnaException e)
+                        {
+                            // Don't let one bad database stop us from reading the others
+                            Logger.LogErrorSource($"Could not read material database {path}", exception: e);
+                        }
                     }
                 }
 
@@ -735,20 +743,15 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     #region Private Helpers
 
     /// <summary>
-    /// Reads the material database and adds the materials to the given list
+    /// Reads all materials from a material database
     /// </summary>
     /// <param name="databasePath">The database to read</param>
-    /// <param name="list">The list to add materials to</param>
-    private static void ReadMaterials(string databasePath, ref List<Material> list)
+    /// <returns>All materials in the database, or an empty list when there are none</returns>
+    private static List<Material> ReadMaterials(string databasePath)
     {
         // First make sure the file exists
-        if (!File.Exists(databasePath))
-        {
-            throw new SolidDnaException(
-                SolidDnaErrors.CreateError(
-                    SolidDnaErrorTypeCode.SolidWorksApplication,
-                    SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileNotFoundError));
-        }
+        if (!File.Exists(databasePath)) 
+            throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksApplication, SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileNotFoundError, databasePath));
 
         try
         {
@@ -780,21 +783,12 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 });
             });
 
-            // If we found any materials, add them
-            if (materials.Count > 0)
-                list.AddRange(materials);
+            return materials;
         }
         catch (Exception e)
         {
             // If we crashed for any reason during parsing, wrap in SolidDna exception
-            if (!File.Exists(databasePath))
-            {
-                throw new SolidDnaException(
-                    SolidDnaErrors.CreateError(
-                        SolidDnaErrorTypeCode.SolidWorksApplication,
-                        SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileFormatError),
-                    e);
-            }
+            throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksApplication, SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileFormatError, databasePath), e);
         }
     }
 
