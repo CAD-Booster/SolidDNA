@@ -37,11 +37,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// </summary>
     private static readonly List<string> ViewOnlyFilePaths = [];
 
-    /// <summary>
-    /// Locking object for synchronizing the disposing of SolidWorks and reloading active model info.
-    /// </summary>
-    private readonly object mDisposingLock = new object();
-
     #endregion
 
     #region Public Properties
@@ -408,41 +403,22 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// </summary>
     private void ActiveModel_Closing()
     {
-        // 
-        // NOTE: There is no event to detect when all documents are closed 
-        // 
-        //       So, each model that is closing (not closed) wait 200ms 
-        //       then check on the current number of active documents
-        //       or if ActiveDoc is already set to null.
-        //
-        //       If ActiveDoc is null or the document count is 0 at that 
-        //       moment in time, do an active model information refresh.
-        //
-        //       If another document opens in the meantime it won't fire
-        //       but that's fine as the active doc changed event will fire
-        //       in that case anyway
-        //
+        // There is no event to detect when all documents are closed. The model is not closed yet, so check it when SolidWorks is idle.
+        // Unsubscribe first so we check only once when multiple files are closed.
+        Idle -= ReloadWhenLastModelIsClosed;
+        Idle += ReloadWhenLastModelIsClosed;
+    }
 
-        // Check for every file if it may have been the last one.
-        Task.Run(async () =>
-        {
-            // Wait for it to close
-            await Task.Delay(200);
+    /// <summary>
+    /// Reloads the active model information when there are no more open documents.
+    /// When another document is still open, the active model changed event does this.
+    /// </summary>
+    private void ReloadWhenLastModelIsClosed()
+    {
+        Idle -= ReloadWhenLastModelIsClosed;
 
-            // Lock to prevent Disposing to change while this section is running.
-            lock (mDisposingLock)
-            {
-                if (Disposing)
-                    // If we are disposing SolidWorks, there is no need to reload active model info.
-                    return;
-
-                // Now if we have none open, reload information
-                // ActiveDoc is quickly set to null after the last document is closed
-                // GetDocumentCount takes longer to go to zero for big assemblies, but it might be a more reliable indicator.
-                if (BaseObject?.ActiveDoc == null || BaseObject?.GetDocumentCount() == 0)
-                    ReloadActiveModelInformation();
-            }
-        });
+        if (BaseObject.IActiveDoc2 == null || BaseObject.GetDocumentCount() == 0)
+            ReloadActiveModelInformation();
     }
 
     /// <summary>
@@ -957,27 +933,24 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// </summary>
     public override void Dispose()
     {
-        lock (mDisposingLock)
-        {
-            // Flag as disposing
-            Disposing = true;
+        // Flag as disposing
+        Disposing = true;
 
-            // Stop listening to SolidWorks events
-            BaseObject.ActiveModelDocChangeNotify -= ActiveModelChanged;
-            BaseObject.DestroyNotify -= OnSolidWorksClosing;
-            BaseObject.FileOpenPostNotify -= FileOpenPostNotify;
-            BaseObject.FileNewNotify2 -= FileNewPostNotify;
-            BaseObject.OnIdleNotify -= OnIdleNotify;
+        // Stop listening to SolidWorks events
+        BaseObject.ActiveModelDocChangeNotify -= ActiveModelChanged;
+        BaseObject.DestroyNotify -= OnSolidWorksClosing;
+        BaseObject.FileOpenPostNotify -= FileOpenPostNotify;
+        BaseObject.FileNewNotify2 -= FileNewPostNotify;
+        BaseObject.OnIdleNotify -= OnIdleNotify;
 
-            // Clean active model
-            ActiveModel?.Dispose();
+        // Clean active model
+        ActiveModel?.Dispose();
 
-            // Dispose command manager
-            CommandManager?.Dispose();
+        // Dispose command manager
+        CommandManager?.Dispose();
 
-            // NOTE: Don't dispose the application, SolidWorks does that itself
-            //base.Dispose();
-        }
+        // NOTE: Don't dispose the application, SolidWorks does that itself
+        //base.Dispose();
     }
 
     #endregion

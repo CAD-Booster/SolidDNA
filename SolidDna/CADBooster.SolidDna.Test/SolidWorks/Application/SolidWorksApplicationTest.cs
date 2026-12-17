@@ -166,6 +166,31 @@ public class SolidWorksApplicationTest
     }
 
     [Test]
+    public void ActiveModelInformationChanged_AfterClosingLastFile_FiresOnceWhenIdle()
+    {
+        var modelDoc = new Mock<ModelDoc2>();
+        var partDoc = modelDoc.As<PartDoc>();
+        modelDoc.Setup(x => x.GetType()).Returns((int) ModelType.Part);
+        var sldWorks = new Mock<SldWorks>();
+        sldWorks.Setup(x => x.RevisionNumber()).Returns("32.0.0");
+        sldWorks.Setup(x => x.IActiveDoc2).Returns(modelDoc.Object);
+        sldWorks.Setup(x => x.GetDocumentCount()).Returns(1);
+        var application = new SolidWorksApplication(sldWorks.Object, 0);
+
+        List<Model> activeModels = [];
+        application.ActiveModelInformationChanged += activeModels.Add;
+
+        partDoc.Raise(x => x.DestroyNotify += null);
+        sldWorks.Setup(x => x.IActiveDoc2).Returns((ModelDoc2) null);
+        Assert.That(activeModels, Is.Empty);
+
+        sldWorks.Raise(x => x.OnIdleNotify += null);
+        sldWorks.Raise(x => x.OnIdleNotify += null);
+        Assert.That(activeModels, Is.EqualTo([(Model) null]));
+        Assert.That(application.ActiveModel, Is.Null);
+    }
+
+    [Test]
     public void Dispose_StopsListeningToSolidWorks()
     {
         var sldWorks = new Mock<SldWorks>();
