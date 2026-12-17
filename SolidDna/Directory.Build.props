@@ -4,6 +4,6 @@
 		<ProductVersion>4.0.0.0</ProductVersion>
 		<TargetFramework>net48</TargetFramework>
 		<LangVersion>13.0</LangVersion>
-		<SolidWorksDllVersion>2026</SolidWorksDllVersion>
+		<SolidWorksDllVersion>2027</SolidWorksDllVersion>
 	</PropertyGroup>
 </Project>
