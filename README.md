@@ -45,7 +45,7 @@ We're writing a series of articles about getting started with the SOLIDWORKS API
 - [Understanding math and MathTransform](https://cadbooster.com/understanding-math-and-mathtransform-in-the-solidworks-api/)
 - Toolbars, menus and the Command Manager (coming soon)
 - How to create task panes and Property Manager Pages (coming soon)
-- How to develop a SOLIDWORKS add-in
+- How to develop a SOLIDWORKS add-in (coming soon)
 - How to create your own SOLIDWORKS add-in (coming soon)
 - SolidDNA: a better framework for SOLIDWORKS add-ins (coming soon)
 
