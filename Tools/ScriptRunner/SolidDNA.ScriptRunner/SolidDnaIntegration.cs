@@ -98,7 +98,7 @@ public class MyAddIn : SolidAddIn
 /// 
 /// NOTE: We can have multiple plug-ins in a single add-in
 /// </summary>
-public class MySolidDnaPlugIn : SolidPlugIn<MySolidDnaPlugIn>
+public class MySolidDnaPlugIn : SolidPlugIn
 {
     #region Private Members
 
@@ -131,7 +131,7 @@ public class MySolidDnaPlugIn : SolidPlugIn<MySolidDnaPlugIn>
         mTaskpane = new TaskpaneIntegration<MyTaskpaneUI, MyAddIn>()
         {
             // Set taskpane icons. {0} is replaced by the actual image sizes.
-            IconPathFormat = Path.Combine(this.AssemblyPath(), "Assets\\icons{0}.png"),
+            IconPathFormat = Path.Combine(this.AssemblyDirectoryPath(), "Assets\\icons{0}.png"),
             WpfControl = new MyAddinControl()
         };
 

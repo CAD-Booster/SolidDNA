@@ -1,5 +1,5 @@
 ﻿using System;
-using static AngelSix.SolidDna.SolidWorksEnvironment;
+using static CADBooster.SolidDna.SolidWorksEnvironment;
 
 public class SolidDnaScript
 {
