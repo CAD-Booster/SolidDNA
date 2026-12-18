@@ -45,7 +45,7 @@ We're writing a series of articles about getting started with the SOLIDWORKS API
 - [Understanding math and MathTransform](https://cadbooster.com/understanding-math-and-mathtransform-in-the-solidworks-api/)
 - Toolbars, menus and the Command Manager (coming soon)
 - How to create task panes and Property Manager Pages (coming soon)
-- How to develop a SOLIDWORKS add-in
+- How to develop a SOLIDWORKS add-in (coming soon)
 - How to create your own SOLIDWORKS add-in (coming soon)
 - SolidDNA: a better framework for SOLIDWORKS add-ins (coming soon)
 
@@ -161,7 +161,7 @@ public class MyAddIn : SolidAddIn
     /// </summary>
     public override void StartupFailed(Exception exception)
     {
-        // Optional, requires a SolidDNA version newer than 4.0.0. Use it to tell the user why your add-in does not start.
+        // Optional, requires SolidDNA 4.1 or newer. Use it to tell the user why your add-in does not start.
         // Use a Windows message box because the connection to SOLIDWORKS may not be ready yet.
         // To keep your add-in loaded when a less important part fails, catch that exception yourself.
         MessageBox.Show($"{SolidWorksAddInTitle} could not start: {exception.Message}");
@@ -227,11 +227,11 @@ public class MyPlugin : SolidPlugIn
 ```json
 {
   "profiles": {
-    "SW2024": {
+    "SW2026": {
       "commandName": "Executable",
-      "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS (1)\\SLDWORKS.exe"
+      "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS\\SLDWORKS.exe"
     },
-    "SW2025": {
+    "SW2027": {
       "commandName": "Executable",
       "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS (2)\\SLDWORKS.exe"
     }

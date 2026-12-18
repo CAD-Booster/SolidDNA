@@ -62,7 +62,7 @@ public partial class MyAddinControl : UserControl
             if (!File.Exists(scriptLocation))
             {
                 // Let user know
-                Application.ShowMessageBox($"No script file found '{scriptLocation}'");
+                IApplication.ShowMessageBox($"No script file found '{scriptLocation}'");
                 return;
             }
 
@@ -77,7 +77,7 @@ public partial class MyAddinControl : UserControl
         catch (Exception ex)
         {
             // Show error to user
-            Application.ShowMessageBox($"Unexpected error running SolidDna script. {ex.ToString()}");
+            IApplication.ShowMessageBox($"Unexpected error running SolidDna script. {ex.ToString()}");
         }
     }
 
@@ -137,7 +137,7 @@ public partial class MyAddinControl : UserControl
                     // For each error...
                     foreach (var error in result.Diagnostics.Where(f => f.IsWarningAsError || f.Severity == DiagnosticSeverity.Error))
                         // Show the error to the user
-                        Application.ShowMessageBox($"{error.Id}: {error.GetMessage()}. \n\n{error.Location?.SourceTree}");
+                        IApplication.ShowMessageBox($"{error.Id}: {error.GetMessage()}. \n\n{error.Location?.SourceTree}");
                 }
                 // Otherwise...
                 else
@@ -162,7 +162,7 @@ public partial class MyAddinControl : UserControl
         catch (Exception ex)
         {
             // Show error to user
-            Application.ShowMessageBox($"Unexpected error running SolidDna script. {ex.ToString()}");
+            IApplication.ShowMessageBox($"Unexpected error running SolidDna script. {ex.ToString()}");
         }
     }
 

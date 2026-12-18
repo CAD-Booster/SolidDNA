@@ -14,6 +14,6 @@
     <Content Include="logo-small.bmp" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CADBooster.SolidDna" Version="4.0.0" />
+    <PackageReference Include="CADBooster.SolidDna" Version="4.1.0" />
   </ItemGroup>
 </Project>

@@ -17,10 +17,10 @@ public static class FileExporting
     public static void ExportPartAsDxf()
     {
         // Make sure we have a part
-        if (Application.ActiveModel?.IsPart != true)
+        if (IApplication.ActiveModel?.IsPart != true)
         {
             // Tell user
-            Application.ShowMessageBox("Active model is not a part", SolidWorksMessageBoxIcon.Stop);
+            IApplication.ShowMessageBox("Active model is not a part", SolidWorksMessageBoxIcon.Stop);
 
             return;
         }
@@ -33,10 +33,10 @@ public static class FileExporting
             return;
 
         // Now export as DXF
-        Application.ActiveModel.AsPart().ExportFlatPatternView(location, (int) swExportFlatPatternViewOptions_e.swExportFlatPatternOption_RemoveBends);
+        IApplication.ActiveModel.AsPart().ExportFlatPatternView(location, (int) swExportFlatPatternViewOptions_e.swExportFlatPatternOption_RemoveBends);
 
         // Tell user
-        Application.ShowMessageBox("Successfully saved part as DXF");
+        IApplication.ShowMessageBox("Successfully saved part as DXF");
     }
 
     /// <summary>
@@ -45,10 +45,10 @@ public static class FileExporting
     public static void ExportModelAsStep()
     {
         // Make sure we have a part or assembly
-        if (Application.ActiveModel?.IsPart != true && Application.ActiveModel?.IsAssembly != true)
+        if (IApplication.ActiveModel?.IsPart != true && IApplication.ActiveModel?.IsAssembly != true)
         {
             // Tell user
-            Application.ShowMessageBox("Active model is not a part or assembly", SolidWorksMessageBoxIcon.Stop);
+            IApplication.ShowMessageBox("Active model is not a part or assembly", SolidWorksMessageBoxIcon.Stop);
 
             return;
         }
@@ -61,7 +61,7 @@ public static class FileExporting
             return;
 
         // Try and save the file...
-        var result = Application.ActiveModel.SaveAs(
+        var result = IApplication.ActiveModel.SaveAs(
             // Save as location
             location,
             // Do it silently and as a copy, updating anything that is needed before saving
@@ -70,10 +70,10 @@ public static class FileExporting
 
         if (!result.Successful)
             // Tell user failed
-            Application.ShowMessageBox("Failed to save model as STEP");
+            IApplication.ShowMessageBox("Failed to save model as STEP");
         else
             // Tell user success
-            Application.ShowMessageBox("Successfully saved model as STEP");
+            IApplication.ShowMessageBox("Successfully saved model as STEP");
     }
 
     /// <summary>
@@ -82,10 +82,10 @@ public static class FileExporting
     public static void ExportDrawingAsPdf()
     {
         // Make sure we have a part or assembly
-        if (Application.ActiveModel?.IsDrawing != true)
+        if (IApplication.ActiveModel?.IsDrawing != true)
         {
             // Tell user
-            Application.ShowMessageBox("Active model is not a drawing", SolidWorksMessageBoxIcon.Stop);
+            IApplication.ShowMessageBox("Active model is not a drawing", SolidWorksMessageBoxIcon.Stop);
 
             return;
         }
@@ -98,14 +98,14 @@ public static class FileExporting
             return;
 
         // Get sheet names
-        var sheetNames = new List<string>((string[]) Application.ActiveModel.AsDrawing().GetSheetNames());
+        var sheetNames = new List<string>((string[]) IApplication.ActiveModel.AsDrawing().GetSheetNames());
 
         // Set PDF sheet settings
         var exportData = new PdfExportData();
         exportData.SetSheets(PdfSheetsToExport.ExportSpecifiedSheets, sheetNames);
 
         // Try and save the file...
-        var result = Application.ActiveModel.SaveAs(
+        var result = IApplication.ActiveModel.SaveAs(
             // Save as location
             location,
             // Do it silently and as a copy, updating anything that is needed before saving
@@ -115,10 +115,10 @@ public static class FileExporting
 
         if (!result.Successful)
             // Tell user failed
-            Application.ShowMessageBox("Failed to save drawing as PDF");
+            IApplication.ShowMessageBox("Failed to save drawing as PDF");
         else
             // Tell user success
-            Application.ShowMessageBox("Successfully saved drawing as PDF");
+            IApplication.ShowMessageBox("Successfully saved drawing as PDF");
     }
 
     #region Private Helpers

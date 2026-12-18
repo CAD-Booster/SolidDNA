@@ -62,7 +62,7 @@ public class MySolidDnaPlugin : SolidPlugIn
     public override void ConnectedToSolidWorks()
     {
         // Create our taskpane
-        mTaskpane = new TaskpaneIntegration<MyTaskpaneUI, MyAddinIntegration> { Icon = Path.Combine(this.AssemblyPath(), "logo-small.bmp"), WpfControl = new MyAddinControl() };
+        mTaskpane = new TaskpaneIntegration<MyTaskpaneUI, MyAddinIntegration> { Icon = Path.Combine(this.AssemblyDirectoryPath(), "logo-small.bmp"), WpfControl = new MyAddinControl() };
 
         mTaskpane.AddToTaskpaneAsync();
     }

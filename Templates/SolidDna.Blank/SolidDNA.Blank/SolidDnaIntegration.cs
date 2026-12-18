@@ -1,4 +1,5 @@
 ﻿using CADBooster.SolidDna;
+using System;
 using System.Runtime.InteropServices;
 using static CADBooster.SolidDna.SolidWorksEnvironment;
 
@@ -51,6 +52,8 @@ namespace SolidDNA.Blank;
 //         - PreLoadPlugIns
 //         - ApplicationStartup
 //         - ConnectedToSolidWorks
+//
+//        If one of these throws an exception, StartupFailed is called and the add-in is not loaded.
 //        
 //        Once your add-in is unloaded by SolidWorks the DisconnectFromSW method will be called
 //        which will in turn fire the following methods:
@@ -86,6 +89,15 @@ public class MyAddinIntegration : SolidAddIn
     /// </summary>
     public override void PreLoadPlugIns()
     {
+    }
+
+    /// <summary>
+    /// Called when an unhandled exception stops the add-in from starting. Everything the add-in has created is removed right after this.
+    /// </summary>
+    public override void StartupFailed(Exception exception)
+    {
+        // Use a Windows message box because the connection to SOLIDWORKS may not be ready yet.
+        System.Windows.MessageBox.Show($"{SolidWorksAddInTitle} could not start: {exception.Message}");
     }
 }
 
