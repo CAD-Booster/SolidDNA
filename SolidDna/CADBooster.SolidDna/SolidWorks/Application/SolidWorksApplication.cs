@@ -4,10 +4,8 @@ using SolidWorks.Interop.swconst;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace CADBooster.SolidDna;
 
@@ -38,11 +36,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// Skip firing <see cref="FileOpenPostNotify"/> if the model path is already in this list. File path is removed when file is closed.
     /// </summary>
     private static readonly List<string> ViewOnlyFilePaths = [];
-
-    /// <summary>
-    /// Locking object for synchronizing the disposing of SolidWorks and reloading active model info.
-    /// </summary>
-    private readonly object mDisposingLock = new object();
 
     #endregion
 
@@ -255,9 +248,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// <returns></returns>
     private int FileNewPostNotify(object newDocument, int documentType, string templatePath)
     {
-        // Inform listeners
-        FileCreated(mActiveModel);
-
         // IMPORTANT: This is needed after a new file is created as the model COM reference
         //            is created on ActiveModelChanged, and then the file is created after
         // 
@@ -271,7 +261,11 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
         //            of its COM reference again if this is the first time the file is 
         //            saved. To fix that we wait for idle and reload the model information
         //            again. This fix is inside Model.cs FileSavePostNotify
-        ReloadActiveModelInformation();
+        ReplaceActiveModel();
+
+        // Inform listeners
+        FileCreated(mActiveModel);
+        ActiveModelInformationChanged(mActiveModel);
 
         // NOTE: 0 is OK, anything else is an error
         return 0;
@@ -354,9 +348,20 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     internal static void RemoveViewOnlyFilePath(string filePath) => ViewOnlyFilePaths.Remove(filePath?.ToLower());
 
     /// <summary>
-    /// Reloads all the variables, data and COM objects for the newly available SolidWorks model/state
+    /// Reload all the variables, data and COM objects for the newly available SolidWorks model/state
     /// </summary>
     private void ReloadActiveModelInformation()
+    {
+        ReplaceActiveModel();
+
+        // Inform listeners
+        ActiveModelInformationChanged(mActiveModel);
+    }
+
+    /// <summary>
+    /// Replace the active model without informing listeners.
+    /// </summary>
+    private void ReplaceActiveModel()
     {
         // First clean-up any previous SW data
         CleanActiveModelData();
@@ -371,9 +376,6 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
             mActiveModel.ModelInformationChanged += ActiveModel_InformationChanged;
             mActiveModel.ModelClosing += ActiveModel_Closing;
         }
-
-        // Inform listeners
-        ActiveModelInformationChanged(mActiveModel);
     }
 
     /// <summary>
@@ -401,41 +403,22 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// </summary>
     private void ActiveModel_Closing()
     {
-        // 
-        // NOTE: There is no event to detect when all documents are closed 
-        // 
-        //       So, each model that is closing (not closed) wait 200ms 
-        //       then check on the current number of active documents
-        //       or if ActiveDoc is already set to null.
-        //
-        //       If ActiveDoc is null or the document count is 0 at that 
-        //       moment in time, do an active model information refresh.
-        //
-        //       If another document opens in the meantime it won't fire
-        //       but that's fine as the active doc changed event will fire
-        //       in that case anyway
-        //
+        // There is no event to detect when all documents are closed. The model is not closed yet, so check it when SolidWorks is idle.
+        // Unsubscribe first so we check only once when multiple files are closed.
+        Idle -= ReloadWhenLastModelIsClosed;
+        Idle += ReloadWhenLastModelIsClosed;
+    }
 
-        // Check for every file if it may have been the last one.
-        Task.Run(async () =>
-        {
-            // Wait for it to close
-            await Task.Delay(200);
+    /// <summary>
+    /// Reloads the active model information when there are no more open documents.
+    /// When another document is still open, the active model changed event does this.
+    /// </summary>
+    private void ReloadWhenLastModelIsClosed()
+    {
+        Idle -= ReloadWhenLastModelIsClosed;
 
-            // Lock to prevent Disposing to change while this section is running.
-            lock (mDisposingLock)
-            {
-                if (Disposing)
-                    // If we are disposing SolidWorks, there is no need to reload active model info.
-                    return;
-
-                // Now if we have none open, reload information
-                // ActiveDoc is quickly set to null after the last document is closed
-                // GetDocumentCount takes longer to go to zero for big assemblies, but it might be a more reliable indicator.
-                if (BaseObject?.ActiveDoc == null || BaseObject?.GetDocumentCount() == 0)
-                    ReloadActiveModelInformation();
-            }
-        });
+        if (BaseObject.IActiveDoc2 == null || BaseObject.GetDocumentCount() == 0)
+            ReloadActiveModelInformation();
     }
 
     /// <summary>
@@ -547,7 +530,7 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     public IEnumerable<Model> OpenDocuments()
     {
         // Loop each child
-        foreach (ModelDoc2 modelDoc in (object[]) BaseObject.GetDocuments())
+        foreach (ModelDoc2 modelDoc in (object[]) BaseObject.GetDocuments() ?? [])
         {
             // Create safe model
             using var model = new Model(modelDoc);
@@ -570,9 +553,9 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 // Get file type. Throws when the string is not long enough, but that gets caught by the SolidDnaErrors.Wrap method anyway.
                 var fileExtension = filePath.Substring(filePath.Length - 7);
                 var fileType =
-                    fileExtension.Equals(".sldprt", StringComparison.OrdinalIgnoreCase) ? DocumentType.Part :
-                    fileExtension.Equals(".sldasm", StringComparison.OrdinalIgnoreCase) ? DocumentType.Assembly :
-                    fileExtension.Equals(".slddrw", StringComparison.OrdinalIgnoreCase) ? DocumentType.Drawing : throw new ArgumentException("Unknown file type");
+                    fileExtension.EqualsIgnoreCase(".sldprt") ? DocumentType.Part :
+                    fileExtension.EqualsIgnoreCase(".sldasm") ? DocumentType.Assembly :
+                    fileExtension.EqualsIgnoreCase(".slddrw") ? DocumentType.Drawing : throw new ArgumentException("Unknown file type");
 
                 // Set errors and warnings
                 var errors = 0;
@@ -674,6 +657,20 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     #region Materials
 
     /// <summary>
+    /// Gets all material databases that SolidWorks knows. Does not read the files yet, so some files may not exist.
+    /// </summary>
+    /// <returns>The databases, or an empty list when there are none</returns>
+    public List<MaterialDatabase> GetMaterialDatabases()
+    {
+        // Get the full paths to the SLDMAT files.
+        // Should never return null since you can't remove all database paths yourself via the UI, but check anyway.
+        var databasePaths = (string[]) BaseObject.GetMaterialDatabases() ?? [];
+
+        // Wrap them
+        return databasePaths.Select(path => new MaterialDatabase(path)).ToList();
+    }
+
+    /// <summary>
     /// Gets a list of all materials in SolidWorks
     /// </summary>
     /// <param name="databasePath">If specified, limits the results to the specified database full path</param>
@@ -682,23 +679,24 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
         // Wrap any error
         return SolidDnaErrors.Wrap(() =>
             {
-                // Create an empty list
-                var list = new List<Material>();
-
-                // If we are using a specified database, use that
+                // If we are using a specified database, only read that one. Throws when it cannot be read.
                 if (databasePath != null)
-                    ReadMaterials(databasePath, ref list);
-                else
-                {
-                    // Otherwise, get all known ones
-                    // Get the list of material databases (full paths to SLDMAT files)
-                    var databasePaths = (string[]) BaseObject.GetMaterialDatabases();
+                    return new MaterialDatabase(databasePath).GetMaterials().OrderBy(x => x.DisplayName).ToList();
+                
+                // Create an empty list
+                List<Material> list = [];
 
-                    // Get materials from each
-                    if (databasePaths != null)
+                // Otherwise, get the materials from all known databases
+                foreach (var database in GetMaterialDatabases())
+                {
+                    try
                     {
-                        foreach (var path in databasePaths)
-                            ReadMaterials(path, ref list);
+                        list.AddRange(database.GetMaterials());
+                    }
+                    catch (SolidDnaException e)
+                    {
+                        // Don't let one bad database stop us from reading the others
+                        Logger.LogErrorSource($"Could not read material database {database.FilePath}", exception: e);
                     }
                 }
 
@@ -712,6 +710,7 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// <summary>
     /// Attempts to find the material from a SolidWorks material database file (SLDMAT)
     /// If found, returns the full information about the material
+    /// Prefers an exact match and ignores casing when there is none.
     /// </summary>
     /// <param name="databasePath">The full path to the database</param>
     /// <param name="materialName">The material name to find</param>
@@ -725,80 +724,11 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
                 var materials = GetMaterials(databasePath);
 
                 // Return if found the material with the same name
-                return materials?.FirstOrDefault(f => string.Equals(f.Name, materialName, StringComparison.InvariantCultureIgnoreCase));
+                return MaterialDatabase.FindMaterial(materials ?? [], materialName);
             },
             SolidDnaErrorTypeCode.SolidWorksApplication,
-            SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError,
-            nameof(SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError));
+            SolidDnaErrorCode.SolidWorksApplicationFindMaterialsError);
     }
-
-    #region Private Helpers
-
-    /// <summary>
-    /// Reads the material database and adds the materials to the given list
-    /// </summary>
-    /// <param name="databasePath">The database to read</param>
-    /// <param name="list">The list to add materials to</param>
-    private static void ReadMaterials(string databasePath, ref List<Material> list)
-    {
-        // First make sure the file exists
-        if (!File.Exists(databasePath))
-        {
-            throw new SolidDnaException(
-                SolidDnaErrors.CreateError(
-                    SolidDnaErrorTypeCode.SolidWorksApplication,
-                    SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileNotFoundError));
-        }
-
-        try
-        {
-            // File should be an XML document, so attempt to read that
-            using var stream = File.Open(databasePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            // Try and parse the Xml
-            var xmlDoc = XDocument.Load(stream);
-
-            var materials = new List<Material>();
-
-            // Iterate all classification nodes and inside are the materials
-            xmlDoc.Root.Elements("classification").ToList().ForEach(f =>
-            {
-                // Get classification name
-                var classification = f.Attribute("name")?.Value;
-
-                // Iterate all materials
-                f.Elements("material").ToList().ForEach(material =>
-                {
-                    // Add them to the list
-                    materials.Add(new Material
-                    {
-                        DatabasePathOrFilename = databasePath,
-                        DatabaseFileFound = true,
-                        Classification = classification,
-                        Name = material.Attribute("name")?.Value,
-                        Description = material.Attribute("description")?.Value,
-                    });
-                });
-            });
-
-            // If we found any materials, add them
-            if (materials.Count > 0)
-                list.AddRange(materials);
-        }
-        catch (Exception e)
-        {
-            // If we crashed for any reason during parsing, wrap in SolidDna exception
-            if (!File.Exists(databasePath))
-            {
-                throw new SolidDnaException(
-                    SolidDnaErrors.CreateError(
-                        SolidDnaErrorTypeCode.SolidWorksApplication,
-                        SolidDnaErrorCode.SolidWorksApplicationGetMaterialsFileFormatError),
-                    e);
-            }
-        }
-    }
-
-    #endregion
 
     #endregion
 
@@ -1003,20 +933,24 @@ public partial class SolidWorksApplication : SharedSolidDnaObject<SldWorks>, ISo
     /// </summary>
     public override void Dispose()
     {
-        lock (mDisposingLock)
-        {
-            // Flag as disposing
-            Disposing = true;
+        // Flag as disposing
+        Disposing = true;
 
-            // Clean active model
-            ActiveModel?.Dispose();
+        // Stop listening to SolidWorks events
+        BaseObject.ActiveModelDocChangeNotify -= ActiveModelChanged;
+        BaseObject.DestroyNotify -= OnSolidWorksClosing;
+        BaseObject.FileOpenPostNotify -= FileOpenPostNotify;
+        BaseObject.FileNewNotify2 -= FileNewPostNotify;
+        BaseObject.OnIdleNotify -= OnIdleNotify;
 
-            // Dispose command manager
-            CommandManager?.Dispose();
+        // Clean active model
+        ActiveModel?.Dispose();
 
-            // NOTE: Don't dispose the application, SolidWorks does that itself
-            //base.Dispose();
-        }
+        // Dispose command manager
+        CommandManager?.Dispose();
+
+        // NOTE: Don't dispose the application, SolidWorks does that itself
+        //base.Dispose();
     }
 
     #endregion

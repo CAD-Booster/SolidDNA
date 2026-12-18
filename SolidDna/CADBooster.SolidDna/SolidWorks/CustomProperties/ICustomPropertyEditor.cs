@@ -43,7 +43,7 @@ public interface ICustomPropertyEditor : IDisposable
     /// </summary>
     /// <param name="name">The name of the custom property</param>
     /// <param name="value">The value of the custom property</param>
-    /// <param name="type">The type of the custom property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
     void SetCustomProperty(string name, string value, swCustomInfoType_e type = swCustomInfoType_e.swCustomInfoText);
 
     /// <summary>

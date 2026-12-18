@@ -1,9 +1,10 @@
 ﻿using Moq;
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
+
 #pragma warning disable CS0618 // Type or member is obsolete
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Identification;
 
 [TestFixture]
 internal class SketchPointIdTest

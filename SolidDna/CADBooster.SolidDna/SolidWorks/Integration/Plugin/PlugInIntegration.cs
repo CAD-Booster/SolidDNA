@@ -232,7 +232,7 @@ public class PlugInIntegration
     /// <returns>A list of successfully loaded SolidPlugIn instances.</returns>
     private List<SolidPlugIn> LoadSpecifiedPluginTypes()
     {
-        var loadedPlugins = new List<SolidPlugIn>();
+        List<SolidPlugIn> loadedPlugins = [];
 
         // For each plugin type found
         foreach (var type in PlugInTypesToLoad)
@@ -262,7 +262,7 @@ public class PlugInIntegration
         Logger.LogDebugSource($"Loading auto-discovered plugins from {addInDirectoryPath}...");
 
         // Create new empty list
-        var loadedPlugins = new List<SolidPlugIn>();
+        List<SolidPlugIn> loadedPlugins = [];
 
         // Find every DLL assembly in the add-in directory
         var dllPaths = Directory.GetFiles(addInDirectoryPath, "*.dll", SearchOption.TopDirectoryOnly);
@@ -284,7 +284,7 @@ public class PlugInIntegration
         Logger.LogDebugSource($"Loading plugins from {PlugInAssemblyPaths.Count} assembly paths...");
 
         // Create new empty list
-        var loadedPlugins = new List<SolidPlugIn>();
+        List<SolidPlugIn> loadedPlugins = [];
 
         // For each assembly path
         foreach (var assemblyPath in PlugInAssemblyPaths)

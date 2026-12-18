@@ -156,6 +156,11 @@ public interface ISolidWorksApplication : IDisposable
     IExportPdfData GetPdfExportData();
 
     /// <summary>
+    /// Gets all material databases that SolidWorks knows. Does not read the files yet.
+    /// </summary>
+    List<MaterialDatabase> GetMaterialDatabases();
+
+    /// <summary>
     /// Gets a list of all materials in SolidWorks
     /// </summary>
     List<Material> GetMaterials(string databasePath = null);

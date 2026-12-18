@@ -963,4 +963,10 @@ public enum ModelFeatureType
     /// The feature is <see cref="FeatureInPlaceMate"/>, a special mate that is created when virtual components are mated in-context.
     /// </summary>
     MateInPlace,
+
+
+    /// <summary>
+    /// This feature is a bounding box feature. Call <see cref="ModelFeature.FeatureData"/> and cast to <see cref="FeatureBoundingBoxData"/> to get the bounding box data.
+    /// </summary>
+    BoundingBox,
 }

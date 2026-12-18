@@ -151,9 +151,6 @@ public class CommandManager : SolidDnaObject<ICommandManager>
                     // Create the command group
                     var group = CreateCommandGroup(title, id, commandManagerItems, position, ignorePreviousVersion, hasMenu, hasToolbar, documentTypes, iconListsPathFormat, mainIconPathFormat);
 
-                    // Track all flyouts for all add-ins that use SolidDNA
-                    mCommandFlyouts.AddRange(commandManagerItems.OfType<CommandManagerFlyout>());
-
                     // Create the group
                     group.Create(this, title);
 
@@ -215,6 +212,10 @@ public class CommandManager : SolidDnaObject<ICommandManager>
 
         // Create managed object
         var flyout = new CommandManagerFlyout(flyoutGroup, mFlyoutIdCount++, callbackId, items, title, hint, tooltip, tabView, type);
+
+        // Track it from the start, so we also remove flyouts that are never added to a group or tab
+        lock (mCommandFlyouts)
+            mCommandFlyouts.Add(flyout);
 
         // Return it
         return flyout;
@@ -329,7 +330,13 @@ public class CommandManager : SolidDnaObject<ICommandManager>
     private void RemoveCommandFlyout(CommandManagerFlyout flyout)
     {
         lock (mCommandFlyouts)
+        {
+            // Tell SOLIDWORKS to remove the flyout
             BaseObject.RemoveFlyoutGroup(flyout.UserId);
+
+            // Dispose our reference to it and unsubscribe from the static callback events.
+            flyout.Dispose();
+        }
     }
 
     /// <summary>
@@ -358,11 +365,13 @@ public class CommandManager : SolidDnaObject<ICommandManager>
     /// </summary>
     public override void Dispose()
     {
-        // Remove all command groups
-        mCommandGroups?.ForEach(f => RemoveCommandGroup(f));
+        // Remove all command groups. Clear the list so we don't remove them again when we are disposed twice.
+        mCommandGroups.ForEach(f => RemoveCommandGroup(f));
+        mCommandGroups.Clear();
 
         // Remove all command flyouts
-        mCommandFlyouts?.ForEach(RemoveCommandFlyout);
+        mCommandFlyouts.ForEach(RemoveCommandFlyout);
+        mCommandFlyouts.Clear();
 
         base.Dispose();
     }

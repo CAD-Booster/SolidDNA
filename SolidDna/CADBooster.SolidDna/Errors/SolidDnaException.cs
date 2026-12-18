@@ -26,7 +26,7 @@ public class SolidDnaException : Exception
     /// <summary>
     /// Default constructor
     /// </summary>
-    public SolidDnaException(SolidDnaError error, Exception innerException = null)
+    public SolidDnaException(SolidDnaError error, Exception innerException = null) : base(error?.ErrorMessage, innerException)
     {
         SolidDnaError = error;
         InnerException = innerException;

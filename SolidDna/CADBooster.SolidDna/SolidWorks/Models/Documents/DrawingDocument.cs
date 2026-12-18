@@ -1,6 +1,7 @@
 ﻿using SolidWorks.Interop.sldworks;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace CADBooster.SolidDna;
@@ -187,7 +188,7 @@ public class DrawingDocument : IDrawingDocument
     public void Views(Action<List<DrawingView>> viewsCallback)
     {
         // List of all views
-        var views = new List<DrawingView>();
+        List<DrawingView> views = [];
 
         // Get all views as an array of arrays
         var sheetArray = (object[]) mBaseObject.GetViews();
@@ -239,7 +240,7 @@ public class DrawingDocument : IDrawingDocument
         nativeOptions.CustomSize = options.CustomSize;
         nativeOptions.EditBalloonOption = (int) options.EditBalloonOptions;
         nativeOptions.EditBalloons = options.EditBalloons;
-        nativeOptions.FirstItem = options.FirstItem;
+        nativeOptions.FirstItem = options.FirstItem?.UnsafeObject;
         nativeOptions.IgnoreMultiple = options.IgnoreMultiple;
         nativeOptions.InsertMagneticLine = options.InsertMagneticLine;
         nativeOptions.ItemNumberIncrement = options.ItemNumberIncrement;
@@ -346,8 +347,8 @@ public class DrawingDocument : IDrawingDocument
         // Set line end style
         var segmentString = boldLineEnds ? "B," : "A,";
 
-        // Add segments
-        segmentString += string.Join(",", segments.Select(f => f.ToString()));
+        // Add segments. Always use a dot as decimal separator because the comma separates the segments.
+        segmentString += string.Join(",", segments.Select(f => f.ToString(CultureInfo.InvariantCulture)));
 
         // Add line style
         return mBaseObject.AddLineStyle(styleName, segmentString);

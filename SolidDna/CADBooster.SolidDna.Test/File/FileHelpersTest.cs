@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using System.IO;
 
 namespace CADBooster.SolidDna.Test.File;
 
@@ -12,7 +13,7 @@ internal class FileHelpersTest
 
         var dllFolder = type.CodeBaseNormalized();
 
-        Assert.That(dllFolder, Does.EndWith("SolidDna\\CADBooster.SolidDna\\bin\\Debug\\net48"));
+        Assert.That(Path.Combine(dllFolder, "CADBooster.SolidDna.dll"), Does.Exist);
         Assert.That(dllFolder, Does.Not.Contain("file:"));
         Assert.That(dllFolder, Does.Not.Contain("/"));
     }

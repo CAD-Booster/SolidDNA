@@ -1,4 +1,5 @@
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 using System;
 using System.Collections.Generic;
 
@@ -950,12 +951,21 @@ public interface IModelFeature : IDisposable
     string GetCustomProperty(string name, bool resolved = false);
 
     /// <summary>
-    /// Sets a custom property to the given value.
+    /// Sets a custom property to the given value and creates it as text when it does not exist yet. An existing property keeps its type.
     /// Only works for Cut List Folders and the Weldment feature.
     /// </summary>
     /// <param name="name">The name of the property</param>
     /// <param name="value">The value of the property</param>
     void SetCustomProperty(string name, string value);
+
+    /// <summary>
+    /// Sets a custom property to the given value and creates it with the given type when it does not exist yet.
+    /// Only works for Cut List Folders and the Weldment feature.
+    /// </summary>
+    /// <param name="name">The name of the property</param>
+    /// <param name="value">The value of the property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
+    void SetCustomProperty(string name, string value, swCustomInfoType_e type);
 
     #endregion
 }

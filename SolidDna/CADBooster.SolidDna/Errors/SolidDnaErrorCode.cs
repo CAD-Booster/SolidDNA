@@ -29,7 +29,7 @@ public enum SolidDnaErrorCode
     /// <summary>
     /// There was an error in the event for when a new file is about to be opened
     /// </summary>
-    SolidWorksApplicationFilePreOpenError = 9002,
+    SolidWorksApplicationFilePreOpenError = 9001,
 
     /// <summary>
     /// There was an error in the event for when a new file has finished opening
@@ -185,6 +185,17 @@ public enum SolidDnaErrorCode
     /// </summary>
     SolidWorksModelObjectNotSelectedError = 11015,
 
+    /// <summary>
+    /// The type of the SolidWorks model is incorrect for the requested operation.
+    /// For example, creating AutoBalloonOptions is only valid when a drawing is active.
+    /// </summary>
+    SolidWorksModelTypeIncorrect = 11016,
+
+    /// <summary>
+    /// SolidWorks did not set the material, probably because the material or its database does not exist.
+    /// </summary>
+    SolidWorksModelSetMaterialNotFoundError = 11017,
+
     #endregion
 
     #region SolidWorks Command Manager (12,000)
@@ -261,7 +272,7 @@ public enum SolidDnaErrorCode
     /// <summary>
     /// There was an error calling the SetSheets option on the export data object
     /// </summary>
-    SolidWorksExportDataPdfSetSheetsError = 13001,
+    SolidWorksExportDataPdfSetSheetsError = 13002,
 
     #endregion
 

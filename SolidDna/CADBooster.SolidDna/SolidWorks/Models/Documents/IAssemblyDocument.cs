@@ -23,6 +23,33 @@ public interface IAssemblyDocument
     #region Component Methods
 
     /// <summary>
+    /// Enter Edit Part/Assembly mode for the selected assembly component.
+    /// Is silent and allows read-only components.
+    /// To exit, call <see cref="ExitEditComponent"/>.
+    /// </summary>
+    /// <returns>The result of entering edit mode</returns>
+    EditComponentResult EnterEditSelectedComponent();
+
+    /// <summary>
+    /// Close Edit Part/Assembly mode. To enter this mode, select a component, then call <see cref="EnterEditSelectedComponent"/>.
+    /// </summary>
+    void ExitEditComponent();
+
+    /// <summary>
+    /// Get all components from an assembly, either top-level only or including all subcomponents.
+    /// Ordered by name.
+    /// </summary>
+    /// <param name="includeSubComponents">True to include all subcomponents, false to only get top-level components</param>
+    /// <returns>The components, or an empty list if there are none</returns>
+    List<Component> GetComponents(bool includeSubComponents);
+
+    /// <summary>
+    /// Get the root <see cref="Component"/>, the assembly itself.
+    /// </summary>
+    /// <returns>The root component</returns>
+    Component GetRootComponent();
+
+    /// <summary>
     /// Set the suppression state for a list of components in a certain configuration.
     /// You cannot set components as Lightweight with this method.
     /// </summary>

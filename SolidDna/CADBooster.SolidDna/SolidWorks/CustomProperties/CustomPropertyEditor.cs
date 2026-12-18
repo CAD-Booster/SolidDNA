@@ -32,7 +32,7 @@ public class CustomPropertyEditor : SolidDnaObject<CustomPropertyManager>, ICust
     {
         // TODO: Add error checking and exception catching
 
-        return GetCustomProperties().Any(f => string.Equals(f.Name, name, System.StringComparison.InvariantCultureIgnoreCase));
+        return GetCustomProperties().Any(f => f.Name.EqualsIgnoreCase(name));
     }
 
     /// <summary>
@@ -58,18 +58,14 @@ public class CustomPropertyEditor : SolidDnaObject<CustomPropertyManager>, ICust
     /// </summary>
     /// <param name="name">The name of the custom property</param>
     /// <param name="value">The value of the custom property</param>
-    /// <param name="type">The type of the custom property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
     public void SetCustomProperty(string name, string value, swCustomInfoType_e type = swCustomInfoType_e.swCustomInfoText)
     {
         // TODO: Add error checking and exception catching
 
-        // NOTE: We use Add here to create a property if one doesn't exist
-        //       I feel this is the expected behaviour of Set.
-        //       We replace the value if it does exist (we used to delete and add the property)
-        //       to not change the order of existing custom properties
-        //
-        //       To mimic the Set behaviour of the SolidWorks API
-        //       Simply do CustomPropertyExists() to check first if it exists
+        // NOTE: We use Add here to create a property if one doesn't exist. I feel this is the expected behaviour of Set.
+        //       We replace the value if it does exist (we used to delete and add the property) to not change the order of existing custom properties
+        //       To mimic the Set behaviour of the SolidWorks API, simply do CustomPropertyExists() to check first if it exists
         //
 
         // Set new one
@@ -96,7 +92,7 @@ public class CustomPropertyEditor : SolidDnaObject<CustomPropertyManager>, ICust
         // TODO: Add error checking and exception catching
 
         // Create an empty list
-        var list = new List<CustomProperty>();
+        List<CustomProperty> list = [];
 
         // Get all properties
         var names = (string[]) BaseObject.GetNames();

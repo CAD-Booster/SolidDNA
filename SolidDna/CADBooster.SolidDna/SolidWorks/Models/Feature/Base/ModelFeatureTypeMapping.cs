@@ -523,6 +523,9 @@ public static class ModelFeatureTypeMapping
             case "BoundingBox":
                 return ModelFeatureType.BoundingBoxData;
 
+            case "BoundingBoxProfileFeat":
+                return ModelFeatureType.BoundingBox;
+
             case "CoordSys":
                 return ModelFeatureType.CoordinateSystemData;
 

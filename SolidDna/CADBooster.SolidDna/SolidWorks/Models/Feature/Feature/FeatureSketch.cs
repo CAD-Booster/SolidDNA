@@ -40,13 +40,13 @@ public class FeatureSketch : SolidDnaObject<ISketch>
     /// Get all sketch points in this sketch.
     /// </summary>
     /// <returns></returns>
-    public IEnumerable<SketchPoint> GetSketchPoints() => ((object[]) UnsafeObject.GetSketchPoints2()).Cast<SketchPoint>();
+    public IEnumerable<SketchPoint> GetSketchPoints() => ((object[]) UnsafeObject.GetSketchPoints2() ?? []).Cast<SketchPoint>();
 
     /// <summary>
     /// Get all sketch segments in this sketch.
     /// </summary>
     /// <returns></returns>
-    public IEnumerable<SketchSegment> GetSketchSegments() => ((object[]) UnsafeObject.GetSketchSegments()).Cast<SketchSegment>();
+    public IEnumerable<SketchSegment> GetSketchSegments() => ((object[]) UnsafeObject.GetSketchSegments() ?? []).Cast<SketchSegment>();
 
     #endregion
 }

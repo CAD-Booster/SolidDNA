@@ -167,5 +167,29 @@ public interface IComponent : IDisposable
     /// <returns>The parent assembly model</returns>
     Model GetParentAssembly();
 
+    /// <summary>
+    /// Get all real mates for this component.
+    /// Skips <see cref="MateInPlace"/> mates. If you need those, call <see cref="GetInPlaceMates"/>.
+    /// </summary>
+    /// <returns>The mates of this component</returns>
+    IEnumerable<FeatureMate> GetMates();
+
+    /// <summary>
+    /// Get all in-place mates for this component. To get all real mates, call <see cref="GetMates"/>.
+    /// In-place mates are only used for virtual components.
+    /// </summary>
+    /// <returns>The in-place mates of this component</returns>
+    IEnumerable<FeatureInPlaceMate> GetInPlaceMates();
+
+    /// <summary>
+    /// Convert an entity that you got from a Model to the Component instance/assembly context.
+    /// According to the docs, this works for every type that has a persistent ID, but it does not seem to work for configurations and display dimensions.
+    /// Works for entities: geometry, features and sketches.
+    /// </summary>
+    /// <typeparam name="TObjectType">Input and output type of the object.</typeparam>
+    /// <param name="modelContextObject">The object from model context that must be converted to component context.</param>
+    /// <returns>The object converted to the component context, or null when it fails.</returns>
+    TObjectType GetObjectInAssemblyContext<TObjectType>(TObjectType modelContextObject) where TObjectType : class;
+
     #endregion
 }

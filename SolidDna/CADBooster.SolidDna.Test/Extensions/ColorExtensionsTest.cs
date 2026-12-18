@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Extensions;
 
 [TestFixture]
 internal class ColorExtensionsTest

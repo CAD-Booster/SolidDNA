@@ -609,7 +609,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     protected int DeleteDrawingItemPostNotify(int entityType, string itemName)
     {
         // Inform listeners
-        AddItemNotify(entityType, itemName);
+        DeleteItemPostNotify(entityType, itemName);
 
         // Check if the removed items is a sheet
         if (EntityIsDrawingSheet(entityType))
@@ -891,9 +891,10 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
         // Wrap any error
         SolidDnaErrors.Wrap(() =>
             {
-                var path = FilePath;
+                // New files don't have a path yet, so use the title to avoid closing a random unsaved file.
+                var pathOrTitle = HasBeenSaved ? FilePath : BaseObject.GetTitle();
                 Dispose();
-                SolidWorksEnvironment.IApplication.CloseFile(path);
+                SolidWorksEnvironment.IApplication.CloseFile(pathOrTitle);
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelCloseFileError);
@@ -1041,7 +1042,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     }
 
     /// <summary>
-    /// Sets a custom property to the given value.
+    /// Sets a custom property to the given value and creates it as text when it does not exist yet. An existing property keeps its type.
     /// If a configuration is specified then the configuration-specific property is set
     /// </summary>
     /// <param name="name">The name of the property</param>
@@ -1053,6 +1054,22 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
         using var editor = Extension.CustomPropertyEditor(configuration);
         // Set the property
         editor.SetCustomProperty(name, value);
+    }
+
+    /// <summary>
+    /// Sets a custom property to the given value and creates it with the given type when it does not exist yet.
+    /// If a configuration is specified then the configuration-specific property is set
+    /// </summary>
+    /// <param name="name">The name of the property</param>
+    /// <param name="value">The value of the property</param>
+    /// <param name="type">The type for a new property. An existing property keeps its type.</param>
+    /// <param name="configuration">The configuration to set the properties from, otherwise set custom property</param>
+    public void SetCustomProperty(string name, string value, swCustomInfoType_e type, string configuration = null)
+    {
+        // Get the custom property editor
+        using var editor = Extension.CustomPropertyEditor(configuration);
+        // Set the property
+        editor.SetCustomProperty(name, value, type);
     }
 
     #endregion
@@ -1148,22 +1165,14 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var databaseName = ids[0];
                 var materialName = ids[1];
 
-                // See if we have a database file with the same name
-                var fullPath = SolidWorksEnvironment.IApplication.GetMaterials()?.FirstOrDefault(f =>
-                    string.Equals(databaseName, Path.GetFileNameWithoutExtension(f.DatabasePathOrFilename), StringComparison.InvariantCultureIgnoreCase));
-                var found = fullPath != null;
+                // Get the materials from all databases with this name. There can be more than one.
+                var allMaterials = SolidWorksEnvironment.IApplication.GetMaterials();
+                var materials = allMaterials
+                    .Where(x => databaseName.EqualsIgnoreCase(Path.GetFileNameWithoutExtension(x.DatabasePathOrFilename)))
+                    .ToList();
 
-                // Now we have the file, try and find the material from it
-                if (found)
-                {
-                    var foundMaterial = SolidWorksEnvironment.IApplication.FindMaterial(fullPath.DatabasePathOrFilename, materialName);
-                    if (foundMaterial != null)
-                        return foundMaterial;
-                }
-
-                // If we got here, the material was not found
-                // So fill in as much information as we have
-                return new Material { DatabasePathOrFilename = databaseName, Name = materialName };
+                // Find the material. If it was not found, fill in as much information as we have.
+                return MaterialDatabase.FindMaterial(materials, materialName) ?? new Material { DatabasePathOrFilename = databaseName, Name = materialName };
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelGetMaterialError);
@@ -1172,8 +1181,8 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     /// <summary>
     /// Sets the material for the model
     /// </summary>
-    /// <param name="material">The material</param>
-    /// <param name="configuration">The configuration to set the material on, null for the default</param>
+    /// <param name="material">The material, or null to remove the material</param>
+    /// <param name="configuration">The configuration to set the material on, null for the active configuration</param>
     /// 
     public void SetMaterial(Material material, string configuration = null)
     {
@@ -1185,11 +1194,22 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                     throw new InvalidOperationException(Localization.GetString("SolidWorksModelSetMaterialModelNotPartError"));
 
                 // If the material is null, remove the material
-                if (material == null || !material.DatabaseFileFound)
-                    AsPart().SetMaterialPropertyName2(string.Empty, string.Empty, string.Empty);
-                // Otherwise set the material
-                else
-                    AsPart().SetMaterialPropertyName2(configuration, material.DatabasePathOrFilename, material.Name);
+                if (material == null)
+                {
+                    AsPart().SetMaterialPropertyName2(configuration, string.Empty, string.Empty);
+                    return;
+                }
+
+                // Set the material
+                AsPart().SetMaterialPropertyName2(configuration, material.DatabasePathOrFilename, material.Name);
+
+                // SolidWorks keeps the old material and does not return an error when it cannot find the new one, so check both names.
+                // It returns the database name without folder and extension.
+                var currentMaterialName = AsPart().GetMaterialPropertyName2(configuration, out var currentDatabaseName);
+                var databaseName = Path.GetFileNameWithoutExtension(material.DatabasePathOrFilename);
+                if (currentMaterialName != material.Name || !currentDatabaseName.EqualsIgnoreCase(databaseName))
+                    throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksModel, SolidDnaErrorCode.SolidWorksModelSetMaterialNotFoundError,
+                        $"Material '{material.Name}' from database '{material.DatabasePathOrFilename}'"));
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelSetMaterialError);
@@ -1353,7 +1373,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     public List<string> Dependencies(bool includeSelf = true, bool includeDrawings = true)
     {
         // New list
-        var dependencies = new List<string>();
+        List<string> dependencies = [];
 
         // If we should add ourselves...
         if (includeSelf)
@@ -1361,24 +1381,24 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
             dependencies.Add(FilePath);
 
         // Get array of dependencies of currently active swModel
-        var modelDependencies = (string[]) BaseObject.GetDependencies2(true, true, false);
+        var modelDependencies = (string[]) BaseObject.GetDependencies2(true, true, false) ?? [];
 
         // Add all dependencies (Format {"Name1", "Path1+Name1", "Name2", "Path2+Name2", ...})
         // Take every other element, starting at second one
-        foreach (var dependent in modelDependencies.Where((f, i) => (i + 1) % 2 == 0))
+        foreach (var dependent in modelDependencies.Where((_, i) => (i + 1) % 2 == 0))
             dependencies.Add(dependent);
 
         if (includeDrawings)
         {
-            // Find any drawings that exist. Clone list so we can add new items to same list
-            var drawings = dependencies.Where(f => !f.ToLower().EndsWith(".slddrw") && File.Exists(Path.ChangeExtension(f, ".slddrw"))).ToList();
+            // Find any drawings that exist next to their models.
+            var drawings = dependencies.Select(f => Path.ChangeExtension(f, ".slddrw")).Where(File.Exists).ToList();
 
             // Add all drawings to the list of dependencies
             dependencies.AddRange(drawings);
         }
 
-        // Return the list (filtering our duplicates)
-        return dependencies.Distinct().ToList();
+        // Return the list (filtering out duplicates). Ignore casing.
+        return dependencies.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     #endregion
@@ -1419,7 +1439,11 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var warnings = 0;
 
                 // Try and save the model using the Save3 method
-                BaseObject.Save3((int) options, ref errors, ref warnings);
+                var successful = BaseObject.Save3((int) options, ref errors, ref warnings);
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
 
                 // Add any errors and warnings
                 result.AddErrorsAndWarnings(errors, warnings);
@@ -1465,11 +1489,15 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var warnings = 0;
 
                 // Try and save the model using the SaveAs method
-                BaseObject.Extension.SaveAs(savePath, (int) version, (int) options, pdfExportData?.ExportData, ref errors, ref warnings);
+                var successful = BaseObject.Extension.SaveAs(savePath, (int) version, (int) options, pdfExportData?.ExportData, ref errors, ref warnings);
 
                 // If this fails, try another way
                 if (errors != 0)
-                    BaseObject.SaveAs4(savePath, (int) version, (int) options, ref errors, ref warnings);
+                    successful = BaseObject.SaveAs4(savePath, (int) version, (int) options, ref errors, ref warnings);
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
 
                 // Add any errors and warnings
                 result.AddErrorsAndWarnings(errors, warnings);
@@ -1524,13 +1552,11 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                 var errors = 0;
                 var warnings = 0;
 
+                bool successful;
                 if (filename == null && revisionComment == null)
                 {
                     // Save without an options object. 3DExperience will give this file a name.
-                    BaseObject.Extension.SaveTo3DExperience(null, ref errors, ref warnings);
-
-                    // Add any errors and warnings
-                    result.AddErrorsAndWarnings(errors, warnings);
+                    successful = BaseObject.Extension.SaveTo3DExperience(null, ref errors, ref warnings);
                 }
                 else
                 {
@@ -1544,11 +1570,15 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
                         options.SetRevisionComments(revisionComment);
 
                     // Save to 3DExperience
-                    BaseObject.Extension.SaveTo3DExperience(options, ref errors, ref warnings);
-
-                    // Add any errors and warnings
-                    result.AddErrorsAndWarnings(errors, warnings);
+                    successful = BaseObject.Extension.SaveTo3DExperience(options, ref errors, ref warnings);
                 }
+
+                // This should not happen, but we check anyway
+                if (!successful && errors == 0)
+                    errors = (int) SaveAsErrors.GenericSaveError;
+
+                // Add any errors and warnings
+                result.AddErrorsAndWarnings(errors, warnings);
 
                 // If successful, and this is not a new file 
                 // (otherwise the RCW changes and SolidWorksApplication has to reload ActiveModel)...

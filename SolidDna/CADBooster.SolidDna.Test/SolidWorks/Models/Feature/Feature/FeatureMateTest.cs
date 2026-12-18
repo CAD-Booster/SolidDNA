@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using SolidWorks.Interop.sldworks;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Models.Feature;
 
 [TestFixture]
 internal class FeatureMateTest
@@ -46,7 +46,7 @@ internal class FeatureMateTest
         mate.SetupProperty(m => m.Flipped, false);
         mate.Setup(m => m.Type).Returns((int) MateType.Coincident);
         mate.Setup(m => m.GetMateEntityCount()).Returns(1);
-        mate.As<Feature>();
+        mate.As<global::SolidWorks.Interop.sldworks.Feature>();
         var mateEntity = new Mock<MateEntity2>();
         mate.Setup(m => m.MateEntity(0)).Returns(mateEntity.Object);
         mate.Setup(m => m.MateEntity(1)).Returns((MateEntity2) null);

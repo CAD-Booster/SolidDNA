@@ -45,7 +45,7 @@ We're writing a series of articles about getting started with the SOLIDWORKS API
 - [Understanding math and MathTransform](https://cadbooster.com/understanding-math-and-mathtransform-in-the-solidworks-api/)
 - Toolbars, menus and the Command Manager (coming soon)
 - How to create task panes and Property Manager Pages (coming soon)
-- How to develop a SOLIDWORKS add-in
+- How to develop a SOLIDWORKS add-in (coming soon)
 - How to create your own SOLIDWORKS add-in (coming soon)
 - SolidDNA: a better framework for SOLIDWORKS add-ins (coming soon)
 
@@ -72,6 +72,11 @@ Here are some videos by AngelSix on how to get started with developing your own 
 - Playlist: https://www.youtube.com/playlist?list=PLrW43fNmjaQVMN1-lsB29ECnHRlA4ebYn
 
 ## How to create an add-in 
+
+<details>
+
+<summary>Expand/collapse example</summary>
+
 If you are completely new to software development, you first need to download an IDE (a development environment like [Visual Studio Community](https://visualstudio.microsoft.com/downloads/)) and a git client (for version control) like [Gitkraken](https://www.gitkraken.com/git-client) or [Github Desktop](https://desktop.github.com/download/). All have free versions.
 
 Once you have Visual Studio open:
@@ -101,7 +106,9 @@ Once you have Visual Studio open:
     5. The result should be something like this:
 
 ```csharp
+using System;
 using System.Runtime.InteropServices;
+using System.Windows;
 using CADBooster.SolidDna;
 
 namespace CADBooster.MyFirstPlugin;
@@ -147,6 +154,17 @@ public class MyAddIn : SolidAddIn
     {
         // Is called third. Here you do general add-in startup stuff. 
 		// You can also do startup work in your plugin's ConnectedToSolidWorks method, but that runs later.
+    }
+
+    /// <summary>
+    /// Called when an unhandled exception stops the add-in from starting. Everything the add-in has created is removed right after this.
+    /// </summary>
+    public override void StartupFailed(Exception exception)
+    {
+        // Optional, requires SolidDNA 4.1 or newer. Use it to tell the user why your add-in does not start.
+        // Use a Windows message box because the connection to SOLIDWORKS may not be ready yet.
+        // To keep your add-in loaded when a less important part fails, catch that exception yourself.
+        MessageBox.Show($"{SolidWorksAddInTitle} could not start: {exception.Message}");
     }
 }
 ```
@@ -209,11 +227,11 @@ public class MyPlugin : SolidPlugIn
 ```json
 {
   "profiles": {
-    "SW2024": {
+    "SW2026": {
       "commandName": "Executable",
-      "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS (1)\\SLDWORKS.exe"
+      "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS\\SLDWORKS.exe"
     },
-    "SW2025": {
+    "SW2027": {
       "commandName": "Executable",
       "executablePath": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS (2)\\SLDWORKS.exe"
     }
@@ -224,3 +242,4 @@ public class MyPlugin : SolidPlugIn
 ![image](https://raw.githubusercontent.com/CAD-Booster/SolidDNA/master/Images/first-plugin-debugging.png)
 
 You now have the absolute basics in place for a SOLIDWORKS add-in! 
+</details>

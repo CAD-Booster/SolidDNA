@@ -1,7 +1,7 @@
 ﻿using NUnit.Framework;
 using System.Collections.Generic;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Extensions;
 
 [TestFixture]
 internal class StringExtensionsTest
@@ -31,6 +31,7 @@ internal class StringExtensionsTest
     [TestCase("Hello World", "hello world", true)]
     [TestCase("Hello World", "HELLO WORLD", true)]
     [TestCase("Hello World", "test", false)]
+    [TestCase(null, "test", false)]
     public void ContainsIgnoreCase_ChecksIfListContainsString(string haystack, string needle, bool expected)
     {
         var list = new List<string> { haystack };

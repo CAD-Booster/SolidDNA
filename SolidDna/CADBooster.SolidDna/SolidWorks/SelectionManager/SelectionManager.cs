@@ -142,7 +142,7 @@ public class SelectionManager : SolidDnaObject<SelectionMgr>, ISelectionManager
     public List<SelectedObject> GetSelectedObjects(SelectionMark selectionMark = SelectionMark.Any)
     {
         // Create list
-        var list = new List<SelectedObject>();
+        List<SelectedObject> list = [];
 
         // Get selection count
         var count = GetSelectedObjectCount(selectionMark);
@@ -172,7 +172,7 @@ public class SelectionManager : SolidDnaObject<SelectionMgr>, ISelectionManager
     public void SelectedObjects(Action<List<SelectedObject>> action, SelectionMark selectionMark)
     {
         // Create list
-        var list = new List<SelectedObject>();
+        List<SelectedObject> list = [];
 
         try
         {

@@ -1,6 +1,6 @@
 ﻿using NUnit.Framework;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.SolidWorks.Integration.AddIn;
 
 [TestFixture]
 internal class AddInCookieTest

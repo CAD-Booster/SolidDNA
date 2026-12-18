@@ -43,4 +43,18 @@ public interface IDrawingView : IDisposable
     View UnsafeObject { get; }
 
     #endregion
+
+    #region Methods
+
+    /// <summary>
+    /// Convert an entity that you got from a Model to a drawing view context.
+    /// According to the docs, this works for every type that has a persistent ID, but it does not seem to work for configurations and display dimensions.
+    /// Works for entities: geometry, features and sketches.
+    /// </summary>
+    /// <typeparam name="TObjectType">Input and output type of the object.</typeparam>
+    /// <param name="modelContextObject">The object from model context that must be converted to drawing view context.</param>
+    /// <returns>The object converted to the drawing view context, or null when it fails.</returns>
+    TObjectType GetObjectInViewContext<TObjectType>(TObjectType modelContextObject) where TObjectType : class;
+
+    #endregion
 }

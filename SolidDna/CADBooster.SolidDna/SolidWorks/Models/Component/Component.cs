@@ -1,4 +1,4 @@
-﻿using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
 using System;
 using System.Collections.Generic;
@@ -450,11 +450,11 @@ public class Component : SolidDnaObject<Component2>, IComponent
     #region Equals, GetHashCode and ToString
 
     /// <summary>
-    /// Get if this component is equal to another component.
+    /// Get if this component is equal to another component. Ignores casing.
     /// </summary>
     /// <param name="other"></param>
     /// <returns></returns>
-    public bool Equals(Component other) => Name.Equals(other.Name) && FilePath.Equals(other.FilePath) && ConfigurationName.Equals(other.ConfigurationName);
+    public bool Equals(Component other) => other != null && Name.EqualsIgnoreCase(other.Name) && FilePath.EqualsIgnoreCase(other.FilePath) && ConfigurationName.EqualsIgnoreCase(other.ConfigurationName);
 
     /// <Inheritdoc />
     public override bool Equals(object obj)
@@ -470,9 +470,10 @@ public class Component : SolidDnaObject<Component2>, IComponent
     {
         unchecked
         {
-            var hashCode = Name.GetHashCode();
-            hashCode = (hashCode * 397) ^ FilePath.GetHashCode();
-            hashCode = (hashCode * 397) ^ ConfigurationName.GetHashCode();
+            // Ignore casing, just like Equals does
+            var hashCode = StringComparer.OrdinalIgnoreCase.GetHashCode(Name ?? string.Empty);
+            hashCode = (hashCode * 397) ^ StringComparer.OrdinalIgnoreCase.GetHashCode(FilePath ?? string.Empty);
+            hashCode = (hashCode * 397) ^ StringComparer.OrdinalIgnoreCase.GetHashCode(ConfigurationName ?? string.Empty);
             return hashCode;
         }
     }
@@ -482,20 +483,6 @@ public class Component : SolidDnaObject<Component2>, IComponent
     /// </summary>
     /// <returns></returns>
     public override string ToString() => $"Name: {Name}. Is root: {IsRoot}";
-
-    #endregion
-
-    #region Dispose
-
-    /// <inheritdoc />
-    public override void Dispose()
-    {
-        // Clean up embedded objects
-        AsModel?.Dispose();
-
-        // Dispose self
-        base.Dispose();
-    }
 
     #endregion
 }

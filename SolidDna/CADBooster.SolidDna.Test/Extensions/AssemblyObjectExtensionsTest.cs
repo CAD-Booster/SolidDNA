@@ -1,7 +1,8 @@
 ﻿using NUnit.Framework;
 using System;
+using System.IO;
 
-namespace CADBooster.SolidDna.Test;
+namespace CADBooster.SolidDna.Test.Extensions;
 
 [TestFixture]
 internal class AssemblyObjectExtensionsTest
@@ -12,7 +13,7 @@ internal class AssemblyObjectExtensionsTest
     {
         var directoryPath = new SolidDnaError().AssemblyPath();
 
-        Assert.That(directoryPath, Does.EndWith("SolidDna\\CADBooster.SolidDna\\bin\\Debug\\net48"));
+        Assert.That(Path.Combine(directoryPath, "CADBooster.SolidDna.dll"), Does.Exist);
     }
 
     [Test]
@@ -20,7 +21,7 @@ internal class AssemblyObjectExtensionsTest
     {
         var directoryPath = new SolidDnaError().AssemblyDirectoryPath();
 
-        Assert.That(directoryPath, Does.EndWith("SolidDna\\CADBooster.SolidDna\\bin\\Debug\\net48"));
+        Assert.That(Path.Combine(directoryPath, "CADBooster.SolidDna.dll"), Does.Exist);
     }
 
     [Test]
@@ -28,7 +29,8 @@ internal class AssemblyObjectExtensionsTest
     {
         var filePath = new SolidDnaError().AssemblyFilePath();
 
-        Assert.That(filePath, Does.EndWith("SolidDna\\CADBooster.SolidDna\\bin\\Debug\\net48\\CADBooster.SolidDna.dll"));
+        Assert.That(Path.GetFileName(filePath), Is.EqualTo("CADBooster.SolidDna.dll"));
+        Assert.That(filePath, Does.Exist);
     }
 
     [Test]
@@ -36,6 +38,7 @@ internal class AssemblyObjectExtensionsTest
     {
         var filePath = typeof(SolidDnaError).AssemblyFilePath();
 
-        Assert.That(filePath, Does.EndWith("SolidDna\\CADBooster.SolidDna\\bin\\Debug\\net48\\CADBooster.SolidDna.dll"));
+        Assert.That(Path.GetFileName(filePath), Is.EqualTo("CADBooster.SolidDna.dll"));
+        Assert.That(filePath, Does.Exist);
     }
 }
