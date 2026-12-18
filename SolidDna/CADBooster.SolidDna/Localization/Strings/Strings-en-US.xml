@@ -53,6 +53,7 @@
   <String Name="SolidWorksModelGetConfigurationError">An error occurred trying to get a configuration by its name. The configuration probably does not exist.</String>
   <String Name="SolidWorksModelObjectNotSelectedError">An error occurred trying to select an object</String>
   <String Name="SolidWorksModelTypeIncorrect">The type of the SolidWorks model is incorrect for this operation</String>
+  <String Name="SolidWorksModelSetMaterialNotFoundError">SolidWorks did not set the material. The material or its database may not exist</String>
 
   <!-- Thread Helpers -->
   <String Name="ThreadInvokerNullError">Unable to find UI thread as Thread Invoker Enable was never called on a UI thread</String>

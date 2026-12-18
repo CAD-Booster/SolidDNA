@@ -1182,7 +1182,7 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
     /// Sets the material for the model
     /// </summary>
     /// <param name="material">The material, or null to remove the material</param>
-    /// <param name="configuration">The configuration to set the material on, null for the default</param>
+    /// <param name="configuration">The configuration to set the material on, null for the active configuration</param>
     /// 
     public void SetMaterial(Material material, string configuration = null)
     {
@@ -1195,13 +1195,21 @@ public class Model : SharedSolidDnaObject<ModelDoc2>, IModel
 
                 // If the material is null, remove the material
                 if (material == null)
+                {
                     AsPart().SetMaterialPropertyName2(configuration, string.Empty, string.Empty);
-                // throw if the database file was not found
-                else if (!material.DatabaseFileFound)
-                    throw new InvalidOperationException($"Material database '{material.DatabasePathOrFilename}' was not found");
-                // Otherwise set the material
-                else
-                    AsPart().SetMaterialPropertyName2(configuration, material.DatabasePathOrFilename, material.Name);
+                    return;
+                }
+
+                // Set the material
+                AsPart().SetMaterialPropertyName2(configuration, material.DatabasePathOrFilename, material.Name);
+
+                // SolidWorks keeps the old material and does not return an error when it cannot find the new one, so check both names.
+                // It returns the database name without folder and extension.
+                var currentMaterialName = AsPart().GetMaterialPropertyName2(configuration, out var currentDatabaseName);
+                var databaseName = Path.GetFileNameWithoutExtension(material.DatabasePathOrFilename);
+                if (currentMaterialName != material.Name || !currentDatabaseName.EqualsIgnoreCase(databaseName))
+                    throw new SolidDnaException(SolidDnaErrors.CreateError(SolidDnaErrorTypeCode.SolidWorksModel, SolidDnaErrorCode.SolidWorksModelSetMaterialNotFoundError,
+                        $"Material '{material.Name}' from database '{material.DatabasePathOrFilename}'"));
             },
             SolidDnaErrorTypeCode.SolidWorksModel,
             SolidDnaErrorCode.SolidWorksModelSetMaterialError);

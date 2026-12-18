@@ -233,6 +233,52 @@ internal class ModelTest
     }
 
     [Test]
+    public void SetMaterial_SetsMaterialInSolidWorks()
+    {
+        var partDoc = SetupMaterialAfterSetting("S235", "steel");
+        var material = new Material { Name = "S235", DatabasePathOrFilename = @"C:\Materials\Steel.sldmat" };
+
+        new Model(_mockModelDoc.Object).SetMaterial(material, "Default");
+
+        partDoc.Verify(x => x.SetMaterialPropertyName2("Default", @"C:\Materials\Steel.sldmat", "S235"), Times.Once);
+    }
+
+    [Test]
+    public void SetMaterial_WhenMaterialDoesNotChange_Throws()
+    {
+        SetupMaterialAfterSetting("Old material", "Steel");
+        var material = new Material { Name = "S235", DatabasePathOrFilename = "Steel", DatabaseFileFound = true };
+
+        var exception = Assert.Throws<SolidDnaException>(() => new Model(_mockModelDoc.Object).SetMaterial(material));
+
+        var innerException = (SolidDnaException) exception.InnerException;
+        Assert.That(innerException.SolidDnaError.ErrorCodeValue, Is.EqualTo(SolidDnaErrorCode.SolidWorksModelSetMaterialNotFoundError));
+        Assert.That(innerException.Message, Does.EndWith("Material 'S235' from database 'Steel'"));
+    }
+
+    [Test]
+    public void SetMaterial_WhenDatabaseDoesNotChange_Throws()
+    {
+        // The part already has a material with the same name, but from another database
+        SetupMaterialAfterSetting("S235", "Steel");
+        var material = new Material { Name = "S235", DatabasePathOrFilename = @"C:\Materials\Supplier.sldmat" };
+
+        var exception = Assert.Throws<SolidDnaException>(() => new Model(_mockModelDoc.Object).SetMaterial(material));
+
+        Assert.That(((SolidDnaException) exception.InnerException).SolidDnaError.ErrorCodeValue, Is.EqualTo(SolidDnaErrorCode.SolidWorksModelSetMaterialNotFoundError));
+    }
+
+    [Test]
+    public void SetMaterial_Null_RemovesMaterial()
+    {
+        var partDoc = SetupMaterialAfterSetting("", "");
+
+        new Model(_mockModelDoc.Object).SetMaterial(null);
+
+        partDoc.Verify(x => x.SetMaterialPropertyName2(null, "", ""), Times.Once);
+    }
+
+    [Test]
     public void SetCustomProperty_WithType_PassesTypeAndConfiguration()
     {
         var manager = new Mock<CustomPropertyManager>();
@@ -278,6 +324,13 @@ internal class ModelTest
     {
         _mockModelDoc.Setup(x => x.GetPathName()).Returns(modelPath);
         _mockModelDoc.Setup(x => x.GetDependencies2(true, true, false)).Returns(namesAndPaths);
+    }
+
+    private Mock<PartDoc> SetupMaterialAfterSetting(string materialName, string databaseName)
+    {
+        var partDoc = _mockModelDoc.As<PartDoc>();
+        partDoc.Setup(x => x.GetMaterialPropertyName2(It.IsAny<string>(), out databaseName)).Returns(materialName);
+        return partDoc;
     }
 
     /// <summary>

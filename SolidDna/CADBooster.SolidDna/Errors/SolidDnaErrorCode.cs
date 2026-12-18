@@ -191,6 +191,11 @@ public enum SolidDnaErrorCode
     /// </summary>
     SolidWorksModelTypeIncorrect = 11016,
 
+    /// <summary>
+    /// SolidWorks did not set the material, probably because the material or its database does not exist.
+    /// </summary>
+    SolidWorksModelSetMaterialNotFoundError = 11017,
+
     #endregion
 
     #region SolidWorks Command Manager (12,000)
