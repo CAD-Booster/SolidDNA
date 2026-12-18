@@ -18,30 +18,36 @@
     <PackageProjectUrl>https://github.com/CAD-Booster/SolidDNA/</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>soliddna solidworks cadbooster angelsix api</PackageTags>
-    <PackageReleaseNotes>Added SolidWorks DLLs to NuGet Package.
-Added support for mocking and unit testing the SolidWorks application.
-Added interfaces for all major objects.
-Added SketchPointId.
-Added getting mates from component.
-Added Mate Entity.
-Added a faster way to load plugins and marked SolidPlugin&lt;T&gt; as obsolete since it doesn't work.
-Added ColorRef helpers methods.
-Added getting root component and all components from an assembly.
-Added entering and existing Edit Part mode.
-Added ways to convert entities between components, views and parts.
-Added Source Link.
-Added support for SOLIDWORKS 2026 SP1.1.
-Updated C# version to C# 13.
-Converted to file-scoped namespaces.
-Expanded the readme.
-Refreshed all tutorials.
-Disabled overwriting add-in title when a custom title is set.
-Fixed creating a Command Manager per add-in instead of a static one.
-Fixed lingering Tools menus and toolbars by disposing them.
-Fixed Component.CleanName for virtual components.
-Fixed setting Registry key so the add-in starts up.
-Fixed handling MateInPlace.
-Fixed logging time in 24 hour mode.</PackageReleaseNotes>
+    <PackageReleaseNotes>Changed: SetMaterial throws when SOLIDWORKS does not set the material, instead of doing nothing or removing the current material. It no longer requires DatabaseFileFound.
+Changed: SolidDnaException passes its message and inner exception to the base Exception class, so loggers and 'catch (Exception)' show the actual error.
+Changed: Dependencies includes drawings next to models, as documented.
+Changed: GetMaterials(path) and FindMaterial(path, name) throw when the database cannot be read. GetMaterials() skips and logs databases that cannot be read.
+Changed: Save, SaveAs and SaveTo3DExperience report GenericSaveError when SOLIDWORKS returns false without an error code.
+Changed: Component.Equals and GetHashCode ignore the casing of the name, path and configuration.
+Changed: DisconnectedFromSolidWorks is also raised when starting the add-in fails.
+Changed: ActiveModelInformationChanged is raised on the main thread when SOLIDWORKS is idle after closing the last file, instead of on a background thread.
+Changed: error code SolidWorksApplicationFilePreOpenError is now 9001 and SolidWorksExportDataPdfSetSheetsError is now 13002, because both shared a number.
+Changed: added members to IModel, IModelFeature, IComponent, IAssemblyDocument, IDrawingView and ISolidWorksApplication. Add them if you implement these interfaces yourself.
+Added support for SOLIDWORKS 2027 SP0.
+Added MaterialDatabase and GetMaterialDatabases.
+Added SetCustomProperty overloads with a custom property type to Model and ModelFeature.
+Added StartupFailed to SolidAddIn so you can inform the user when the add-in cannot start.
+Added getting AutoBalloonOptions from the active drawing.
+Added DocumentDefault to BalloonFitSize.
+Added the BoundingBox feature type.
+Added the Flags attribute to PartnerAddInKeyStatus.
+Fixed deleting a drawing item raising ItemAdded instead of ItemDeleted.
+Fixed AddLineStyle on PCs that use a comma as decimal separator.
+Fixed closing an unsaved model.
+Fixed FileCreated passing a model that was disposed right after the event.
+Fixed cleaning up an add-in that fails to start, which left its menus and task panes behind.
+Fixed SolidWorksApplication handling events after it was disposed.
+Fixed flyouts staying in memory after disposing the command manager.
+Fixed finding the wrong material when two material names only differ in casing.
+Fixed missing error messages for 20 error codes.
+Fixed ModelExtension not implementing IModelExtension.
+Fixed setting AutoBalloonOptions.FirstItem.
+Fixed exceptions when there are no open documents, a sketch has no points or segments, a model has no dependencies, a component is disposed twice or compared with null.</PackageReleaseNotes>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>StrongNameKey.snk</AssemblyOriginatorKeyFile>
     <UseWPF>true</UseWPF>
