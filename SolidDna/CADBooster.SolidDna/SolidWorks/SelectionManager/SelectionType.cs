@@ -162,6 +162,8 @@ public class SelectionType
     /// <summary>
     /// Helix selection.
     /// Note: The enum value 26 is also used for <see cref="swSelectType_e.swSelREFERENCECURVES"/>.
+    /// SOLIDWORKS told us: "Internally, SW uses swSelHelix only to indicate the type of reference geometry object.
+    /// So, swSelHelix is only used for helices that are not reference curves, then they are treated as reference curves anyway."
     /// </summary>
     public static readonly SelectionType Helix = new SelectionType(swSelectType_e.swSelHELIX, "HELIX");
 
@@ -392,6 +394,7 @@ public class SelectionType
 
     /// <summary>
     /// Component don't override selection.
+    /// Note: this uses the same value as <see cref="swSelectType_e.swSelEMPTYSPACE"/>, but SOLIDWORKS told us EmptySpace is not used in their code.
     /// </summary>
     public static readonly SelectionType ComponentDoNotOverride = new SelectionType(swSelectType_e.swSelCOMPSDONTOVERRIDE, string.Empty);
 
